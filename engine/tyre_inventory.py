@@ -386,7 +386,19 @@ def compute_inventory(
                 else:
                     is_fresh = stint.get("tyre_age_at_start", 0) == 0
 
-                starts_new_group = is_fresh and (is_quali or compound not in touched_this_session)
+                # The same-session cap below exists purely to protect the
+                # unreliable age-based guess from Practice's pit-lane in/out
+                # fragments (see the comment above this function). A
+                # live-confirmed "new" flag is real evidence from F1's own
+                # timing system, not a guess -- capping it the same way
+                # throws away better data to protect against a failure mode
+                # that guess-based freshness has and a genuine flag doesn't.
+                # Confirmed directly: RUS's real Qatar 2026 FP3 had a
+                # genuinely fresh SOFT fitted mid-session (live-declared
+                # new=true) for a second compound touch that session -- the
+                # cap was silently folding it into the wrong open span.
+                starts_new_group = is_fresh and (is_quali or live_confirmed
+                                                  or compound not in touched_this_session)
                 if starts_new_group:
                     prior = driver_open.get(compound)
                     if prior is not None:

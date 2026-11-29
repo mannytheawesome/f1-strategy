@@ -538,7 +538,46 @@ def _merge_stints_without_matching_pit_stop(stints: list[dict], pits: list[dict]
     return out
 
 
-def _split_stints_on_missing_pit_stops(stints: list[dict], pits: list[dict]) -> list[dict]:
+def _confirmed_continuation_lap_starts(rows: list[dict]) -> dict[int, set[int]]:
+    """Per driver, the lap_start values where a RAW (pre-merge) stint row's
+    own tyre_age_at_start already proves it's the same physical tyre as an
+    earlier row -- same compound, same implied fitting lap
+    (lap_start - tyre_age_at_start) -- i.e. exactly the evidence
+    _merge_stint_fragments' own "sets" pass uses to fold two rows into one
+    span. Confirmed 2026-11-29 against real Qatar 2026 data: RUS's FP1 had
+    a genuine, OpenF1-confirmed pit-lane visit at lap 7 (47.3s lane time)
+    that was a no-tyre-change box stop -- the following row's
+    tyre_age_at_start=6 is the data itself saying nothing was swapped. That
+    gets correctly merged away by _merge_stint_fragments, but
+    _split_stints_on_missing_pit_stops used to see a real pit lap with no
+    surviving boundary nearby and "fix" that by re-splitting the merged
+    span AND resetting tyre_age_at_start to 0 -- inventing a brand new
+    MEDIUM set that was never fitted, straight from data that had already
+    proven the opposite. Used to keep that pass from re-deciding a question
+    the merge step already answered with harder evidence than "there's an
+    unexplained real pit lap nearby"."""
+    by_driver: dict[int, list[dict]] = {}
+    for s in rows:
+        by_driver.setdefault(s.get("driver_number"), []).append(s)
+    out: dict[int, set[int]] = {}
+    for num, driver_rows in by_driver.items():
+        driver_rows = sorted(driver_rows, key=lambda s: s["lap_start"])
+        seen_keys: set[tuple] = set()
+        confirmed: set[int] = set()
+        for s in driver_rows:
+            key = (s.get("compound"), s["lap_start"] - (s.get("tyre_age_at_start") or 0))
+            if key in seen_keys:
+                confirmed.add(s["lap_start"])
+            seen_keys.add(key)
+        if confirmed:
+            out[num] = confirmed
+    return out
+
+
+def _split_stints_on_missing_pit_stops(
+        stints: list[dict], pits: list[dict],
+        confirmed_continuation_by_driver: dict[int, set[int]] | None = None,
+) -> list[dict]:
     """Insert a stint boundary for any real pit-lane visit (get_pit_stops)
     that `stints` has no row boundary for at all -- see get_pit_stops'
     docstring. A real pit lap already reflected as some stint's own
@@ -548,7 +587,11 @@ def _split_stints_on_missing_pit_stops(stints: list[dict], pits: list[dict]) -> 
     (the only reasonable default -- `stints` gave us no compound for
     whatever was actually fitted) and resetting tyre_age_at_start to 0 for
     the new second half, since a real pit visit is strong evidence a
-    different physical set went on even when the compound reads the same."""
+    different physical set went on even when the compound reads the same --
+    UNLESS confirmed_continuation_by_driver already proves otherwise for
+    that exact lap (see that function's docstring): a real pit lap that
+    lands on a boundary the raw data itself already showed was a same-tyre
+    continuation is a no-tyre-change box stop, not a missing split."""
     if not pits:
         return stints
     pit_laps_by_driver: dict[int, set[int]] = {}
@@ -567,6 +610,7 @@ def _split_stints_on_missing_pit_stops(stints: list[dict], pits: list[dict]) -> 
         driver_stints = sorted(driver_stints, key=lambda s: s["lap_start"])
         known_boundaries = {s["lap_start"] for s in driver_stints}
         real_pit_laps = pit_laps_by_driver.get(num, set())
+        confirmed_laps = (confirmed_continuation_by_driver or {}).get(num, set())
 
         result = []
         for s in driver_stints:
@@ -581,13 +625,17 @@ def _split_stints_on_missing_pit_stops(stints: list[dict], pits: list[dict]) -> 
             # piece plus a nonsensical 1-lap sliver. A pit lap within
             # PIT_BOUNDARY_TOLERANCE_LAPS of this stint's own start or end is
             # therefore treated as already accounted for by that nearby
-            # boundary, not genuinely missing.
+            # boundary, not genuinely missing. Likewise a pit lap within
+            # tolerance of a CONFIRMED same-tyre continuation lap (see
+            # _confirmed_continuation_lap_starts) is a known no-tyre-change
+            # box stop, not a missing split either.
             missing = sorted(
                 L for L in real_pit_laps
                 if s["lap_end"] is not None and s["lap_start"] < L < s["lap_end"]
                 and (L + 1) not in known_boundaries
                 and abs(L - s["lap_start"]) > PIT_BOUNDARY_TOLERANCE_LAPS
                 and abs(s["lap_end"] - L) > PIT_BOUNDARY_TOLERANCE_LAPS
+                and not any(abs(L - c) <= PIT_BOUNDARY_TOLERANCE_LAPS for c in confirmed_laps)
             )
             if not missing:
                 result.append(s)
@@ -630,11 +678,24 @@ KNOWN_COMPOUND_GAPS: dict[tuple[int, int, int], str] = {
 }
 
 
-def get_stints(session_key: int, ttl: float = HIST_TTL) -> list[dict]:
-    """Stint rows, sanitised: live sessions emit rows with null fields
-    (tyre_age_at_start, lap_start, compound) before OpenF1 backfills them,
-    and downstream arithmetic assumes ints. Coerce once here so every
-    consumer — engine, briefings, what-if — stays null-safe."""
+def get_raw_stints(session_key: int, ttl: float = HIST_TTL) -> list[dict]:
+    """Stint rows, null-sanitised ONLY -- one row per real OpenF1
+    stint_number, none of get_stints' fragment-merging/pit-boundary
+    heuristics applied. This is the same granularity as F1's own live
+    timing feed (data.live_timing_feed) reports its per-stint New/used
+    flags at -- confirmed directly against real Qatar 2026 data, where the
+    real captured flag list for a session lined up position-for-position
+    with this function's output but NOT with get_stints' merged output
+    (which folds some of those same raw rows together, silently breaking
+    the positional correspondence live_flags_by_session's matching in
+    engine.tyre_inventory.compute_inventory depends on). Use this instead
+    of get_stints specifically when feeding a session that has real
+    captured live flags (data.live_timing_feed.load_captured_flags) into
+    compute_inventory -- the live flags already solve the physical-tyre-
+    boundary question get_stints' merge heuristics exist to approximate,
+    so merging first only risks re-fragmenting or re-aligning something
+    the ground truth already settled. Every other caller should keep using
+    get_stints, which still runs this same sanitising step first."""
     rows = _cached_get(f"stints:{session_key}", "stints", ttl, session_key=session_key)
     out = []
     for s in rows:
@@ -650,7 +711,23 @@ def get_stints(session_key: int, ttl: float = HIST_TTL) -> list[dict]:
                  "stint_number": s.get("stint_number") or 0,
                  "compound": s.get("compound") or KNOWN_COMPOUND_GAPS.get(gap_key) or "UNKNOWN"}
         out.append(s)
+    return out
+
+
+def get_stints(session_key: int, ttl: float = HIST_TTL) -> list[dict]:
+    """Stint rows, sanitised: live sessions emit rows with null fields
+    (tyre_age_at_start, lap_start, compound) before OpenF1 backfills them,
+    and downstream arithmetic assumes ints. Coerce once here so every
+    consumer — engine, briefings, what-if — stays null-safe."""
+    out = get_raw_stints(session_key, ttl)
     merged = _merge_stint_fragments(out)
+    # From the RAW (pre-merge) rows, not `merged` -- a span that
+    # _merge_stint_fragments has already folded together no longer carries
+    # the individual lap_start of whatever got absorbed into it, which is
+    # exactly the lap _split_stints_on_missing_pit_stops needs to recognise
+    # as an already-explained same-tyre continuation (see that function's
+    # docstring).
+    confirmed = _confirmed_continuation_lap_starts(out)
     try:
         pits = get_pit_stops(session_key, ttl)
     except Exception:
@@ -660,7 +737,7 @@ def get_stints(session_key: int, ttl: float = HIST_TTL) -> list[dict]:
     # phantom-boundary merge below only ever collapses a boundary that truly
     # has no real stop anywhere near it, not one that merely hasn't been
     # revealed yet.
-    split = _split_stints_on_missing_pit_stops(merged, pits)
+    split = _split_stints_on_missing_pit_stops(merged, pits, confirmed)
     return _merge_stints_without_matching_pit_stop(split, pits)
 
 

@@ -469,3 +469,65 @@ class TestLiveFlagsOverride:
         result = compute_inventory([session], DRIVERS, session_is_qualifying=[True],
                                     live_flags_by_session=[live_flags])
         assert result[0].reconciled()["SOFT"]["used"] == 1
+
+
+class TestLiveConfirmedBypassesSameSessionCap:
+    """Real bug found 2026-11-29 against Qatar 2026 FP3 data: the
+    non-Qualifying "cap at 1 real group per compound per session" rule
+    (see the comment above compute_inventory) exists purely to protect the
+    unreliable tyre_age_at_start==0 guess from Practice's pit-lane in/out
+    fragments -- it has no business overriding a GENUINE live-declared
+    "new" flag, which isn't a guess at all. RUS's real FP3 had a second,
+    truly fresh SOFT fitted mid-session (live-confirmed new=true) after an
+    earlier SOFT had already been touched that session; the cap was
+    silently folding the second genuinely-new stint into the first span."""
+
+    def test_second_live_confirmed_fresh_stint_same_session_starts_new_group(self):
+        session = [
+            make_stint(1, "SOFT", 1, 3, stint_number=1, tyre_age_at_start=0),
+            make_stint(1, "SOFT", 4, 9, stint_number=2, tyre_age_at_start=0),
+        ]
+        live_flags = {1: [
+            {"compound": "SOFT", "new": True, "total_laps": 3},
+            {"compound": "SOFT", "new": True, "total_laps": 6},   # genuinely new again
+        ]}
+        result = compute_inventory([session], DRIVERS, session_is_qualifying=[False],
+                                    live_flags_by_session=[live_flags])
+        r = result[0].reconciled()
+        # Stint 1 (3 laps) stays used; stint 2 (6 laps) is its own genuine
+        # new set, long enough to be discarded -- NOT folded into stint 1
+        # (which would have made one 9-lap discarded group instead).
+        assert r["SOFT"]["used"] == 1
+        assert result[0].discarded.get("SOFT", 0) == 1
+
+    def test_without_live_data_the_same_shape_still_folds_as_before(self):
+        # Same raw shape, no live flags at all -- the existing age-based-
+        # guess behaviour (cap at 1 per session) must be completely
+        # unaffected by this fix.
+        session = [
+            make_stint(1, "SOFT", 1, 3, stint_number=1, tyre_age_at_start=0),
+            make_stint(1, "SOFT", 4, 9, stint_number=2, tyre_age_at_start=0),
+        ]
+        result = compute_inventory([session], DRIVERS, session_is_qualifying=[False])
+        r = result[0].reconciled()
+        assert r["SOFT"]["used"] == 0
+        assert result[0].discarded.get("SOFT", 0) == 1   # one 9-lap folded group
+
+    def test_live_confirmed_non_fresh_repeat_still_folds_normally(self):
+        # A live-confirmed "new: false" repeat touch of an already-open
+        # compound this session must still fold -- the bypass only matters
+        # when is_fresh is True; this guards against it also disabling the
+        # ordinary continuation path.
+        session = [
+            make_stint(1, "SOFT", 1, 3, stint_number=1, tyre_age_at_start=0),
+            make_stint(1, "SOFT", 4, 6, stint_number=2, tyre_age_at_start=3),
+        ]
+        live_flags = {1: [
+            {"compound": "SOFT", "new": True, "total_laps": 3},
+            {"compound": "SOFT", "new": False, "total_laps": 6},
+        ]}
+        result = compute_inventory([session], DRIVERS, session_is_qualifying=[False],
+                                    live_flags_by_session=[live_flags])
+        r = result[0].reconciled()
+        assert r["SOFT"]["used"] == 0
+        assert result[0].discarded.get("SOFT", 0) == 1   # one folded 6-lap group

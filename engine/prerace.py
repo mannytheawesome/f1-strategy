@@ -17,7 +17,7 @@ import statistics
 from datetime import datetime, timezone
 
 from data.live import (
-    get_session, get_laps, get_stints, get_drivers, build_state,
+    get_session, get_laps, get_stints, get_raw_stints, get_drivers, build_state,
     get_weather_summary, get_avg_pit_loss, get_starting_grid,
     _get, _cached_get, HIST_TTL,
 )
@@ -1815,7 +1815,33 @@ def build_prerace_data(meeting_key: int, total_laps: int | None = None) -> dict:
         live_flags_by_session = []
         for s in sources:
             try:
-                stints = get_stints(s["session_key"], HIST_TTL)
+                # The real declared New/used flag, if anyone ran a live
+                # capture against this session (see data.live_timing_feed) --
+                # None for every session before that existed, which is fine,
+                # compute_inventory falls back to the age-based guess.
+                try:
+                    from data.live_timing_feed import load_captured_flags
+                    live_flags = load_captured_flags(s["session_key"])
+                except Exception:
+                    live_flags = None
+                # When live flags exist, they're recorded at the same
+                # granularity as real_raw OpenF1 stint rows (one entry per
+                # genuine pit-stop-delimited stint) -- get_stints' fragment-
+                # merging heuristics change that row count/order to
+                # APPROXIMATE the same physical-tyre boundaries the live
+                # flags already answer with ground truth, which silently
+                # breaks live_flags_by_session's positional matching in
+                # compute_inventory. Confirmed directly against real Qatar
+                # 2026 data: get_stints' merged output for RUS's FP1 was 4
+                # rows, but the real captured flag list was 5 -- one entry
+                # per raw stint, same as get_raw_stints. Use the raw,
+                # unmerged rows whenever live flags are available for this
+                # session; fall back to the merged/heuristic get_stints
+                # otherwise, exactly as before.
+                if live_flags is not None:
+                    stints = get_raw_stints(s["session_key"], HIST_TTL)
+                else:
+                    stints = get_stints(s["session_key"], HIST_TTL)
                 # A team's mandatory rookie/reserve FP1 outing runs a
                 # different driver number under the same car -- remap those
                 # stints onto the regular driver so their tyre usage isn't
@@ -1827,15 +1853,7 @@ def build_prerace_data(meeting_key: int, total_laps: int | None = None) -> dict:
                 stints_by_session.append(stints)
                 session_is_qualifying.append(
                     s.get("session_type", "").lower() == "qualifying")
-                # The real declared New/used flag, if anyone ran a live
-                # capture against this session (see data.live_timing_feed) --
-                # None for every session before that existed, which is fine,
-                # compute_inventory falls back to the age-based guess.
-                try:
-                    from data.live_timing_feed import load_captured_flags
-                    live_flags_by_session.append(load_captured_flags(s["session_key"]))
-                except Exception:
-                    live_flags_by_session.append(None)
+                live_flags_by_session.append(live_flags)
             except Exception:
                 pass
         top10 = [g for g in grid[:10]]
@@ -2164,6 +2182,40 @@ def _prerace_cache_path(meeting_key: int) -> str:
 # with no manual regenerate=true call needed.
 NARRATIVE_RETRY_COOLDOWN_S = 600
 
+# OpenF1 can still be backfilling a session's stint/lap data for a few
+# minutes after it reports `date_end` (same window `data.live._ttl_for_session`
+# already gives a 300s settle period before trusting a session as fully
+# historical). A prerace pack built inside that window off the latest source
+# session can freeze an incomplete snapshot *forever*: once Qualifying is a
+# race's last source (the race itself is excluded from `sources`),
+# `source_keys` never changes again before the race actually runs, so
+# nothing was ever forcing a later rebuild. Confirmed directly against real
+# Qatar 2026 data, 2026-11-29: a pack generated seconds after Qualifying
+# ended showed RUS holding SOFT new=3/used=1 for the race; re-running the
+# IDENTICAL computation later (same code, same session, but OpenF1's own
+# backfill now complete) gave SOFT used=4/new=0 -- a materially different
+# answer, and the one that actually matched an independent tyre-availability
+# reference the user compared against. The pack's `generated_at` timestamp
+# was identical across requests made hours apart, proving the stale build
+# was never getting superseded. See CLAUDE.md 2026-11-29.
+PACK_SETTLE_S = 300
+
+
+def _latest_session_end(sources: list[dict]) -> datetime | None:
+    ends = []
+    for s in sources:
+        end_str = s.get("date_end")
+        if not end_str:
+            continue
+        try:
+            end_dt = datetime.fromisoformat(end_str)
+            if end_dt.tzinfo is None:
+                end_dt = end_dt.replace(tzinfo=timezone.utc)
+            ends.append(end_dt)
+        except Exception:
+            continue
+    return max(ends) if ends else None
+
 
 def get_prerace_briefing(meeting_key: int, total_laps: int | None = None,
                          regenerate: bool = False) -> dict:
@@ -2189,28 +2241,59 @@ def get_prerace_briefing(meeting_key: int, total_laps: int | None = None,
     # narrative call is held back. See CLAUDE.md 2026-11-22.
     quali_done = _real_qualifying_session(sources) is not None
 
+    cached = None
     if not regenerate and os.path.exists(path):
         with open(path) as f:
             cached = json.load(f)
-        # regenerate when a new session completed OR the pack shape changed
-        same_shape = (cached.get("source_keys") == source_keys
-                      and cached.get("pack_version") == PACK_VERSION)
-        if same_shape:
-            if cached.get("narrative"):
+
+    # regenerate when a new session completed OR the pack shape changed
+    same_shape = bool(cached) and (cached.get("source_keys") == source_keys
+                                    and cached.get("pack_version") == PACK_VERSION)
+
+    # See PACK_SETTLE_S: a pack is untrustworthy, regardless of same_shape,
+    # if either (a) we're still inside OpenF1's settle window for the latest
+    # source session right now, or (b) the CACHED pack's own `generated_at`
+    # was itself captured inside that window for that session -- i.e. an
+    # earlier request already got caught by case (a) and the resulting
+    # snapshot was never corrected since. Case (b) is what makes this
+    # self-healing: the next request past the settle window forces exactly
+    # one corrective rebuild, after which its own `generated_at` is safely
+    # past the window and this stops firing.
+    last_source_end = _latest_session_end(sources)
+    needs_fresh_data = False
+    if last_source_end is not None:
+        now = datetime.now(timezone.utc)
+        if (now - last_source_end).total_seconds() < PACK_SETTLE_S:
+            needs_fresh_data = True
+        elif same_shape:
+            try:
+                gen_at = datetime.fromisoformat(cached["generated_at"])
+                if (gen_at - last_source_end).total_seconds() < PACK_SETTLE_S:
+                    needs_fresh_data = True
+            except Exception:
+                pass
+
+    if same_shape and not needs_fresh_data:
+        if cached.get("narrative"):
+            return cached
+        if not quali_done:
+            # Practice-only so far, same sessions as last time -- nothing
+            # changed that would make attempting a narrative worthwhile.
+            return cached
+        if cached.get("narrative_failed_at"):
+            failed_at = datetime.fromisoformat(cached["narrative_failed_at"])
+            age_s = (datetime.now(timezone.utc) - failed_at).total_seconds()
+            if age_s < NARRATIVE_RETRY_COOLDOWN_S:
                 return cached
-            if not quali_done:
-                # Practice-only so far, same sessions as last time -- nothing
-                # changed that would make attempting a narrative worthwhile.
-                return cached
-            if cached.get("narrative_failed_at"):
-                failed_at = datetime.fromisoformat(cached["narrative_failed_at"])
-                age_s = (datetime.now(timezone.utc) - failed_at).total_seconds()
-                if age_s < NARRATIVE_RETRY_COOLDOWN_S:
-                    return cached
 
     pack = build_prerace_data(meeting_key, total_laps)
-    narrative = None
-    if quali_done:
+    # A freshness-only rebuild (same sessions, just re-reading OpenF1 now
+    # that it's had time to settle) reuses an already-successful narrative
+    # rather than re-triggering the LLM call purely because the underlying
+    # data needed a refresh -- the narrative's own prose doesn't meaningfully
+    # change over a few backfilled laps.
+    narrative = cached.get("narrative") if (same_shape and needs_fresh_data and cached) else None
+    if quali_done and not narrative:
         narrative = generate_structured_narrative(
             pack, PRERACE_SYSTEM, PRERACE_SCHEMA,
             "Write the race-morning strategy briefing for this data pack.")

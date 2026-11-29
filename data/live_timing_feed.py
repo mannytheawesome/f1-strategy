@@ -118,6 +118,43 @@ def _session_finished(state: dict) -> bool:
     return status in ("Finalised", "Finished", "Ends")
 
 
+# Real bug found 2026-11-29 cross-checking captured Qatar 2026 Qualifying
+# flags against an external tyre-availability chart: every driver whose
+# capture came back SHORT (missing their later stints) was exactly a
+# driver who advanced to a later Qualifying segment (Q2/Q3) -- every driver
+# eliminated after Q1 got a complete capture. That's the signature of
+# `_session_finished` firing at a Q1-or-Q2 SEGMENT boundary, not the true
+# end of the whole Qualifying session: F1's own SessionStatus feed reports
+# "Finished" at the end of EACH segment (Q1 finishing is itself a real,
+# momentary "Finished" status before Q2 starts), not only once at the very
+# end -- a naive status check can't tell a segment break from the session
+# actually being over. Confirmed circumstantially (clean, large-sample
+# correlation: every SHORT/FULL split in the real data lines up with
+# segment depth, not randomly) though not provable without a session
+# currently live to inspect the raw status sequence directly.
+# Mitigated, not eliminated, by requiring the status-based signal to also
+# be at or past the session's own REAL scheduled end time (minus a small
+# grace window, since a session can finish a little early) before trusting
+# it -- a segment break happens well before the scheduled end, a genuine
+# finish doesn't. `max_duration_s` remains the absolute backstop either way.
+SESSION_END_GRACE_S = 120
+
+
+def _plausibly_really_over(session_end: "datetime.datetime | None") -> bool:
+    """True once we're within SESSION_END_GRACE_S of the session's real
+    scheduled end (or past it) -- or always True if no real end time was
+    given, preserving the exact previous behaviour for callers that don't
+    pass one (e.g. capture_live_tyres.py run ad hoc without that context)."""
+    if session_end is None:
+        return True
+    from datetime import datetime, timezone
+    end = session_end
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+    remaining = (end - datetime.now(timezone.utc)).total_seconds()
+    return remaining <= SESSION_END_GRACE_S
+
+
 def extract_tyre_flags(state: dict) -> dict[int, list[dict]]:
     """{driver_number: [{"compound": str, "new": bool, "total_laps": int}, ...]}
     in chronological stint order, straight from the real declared flag --
@@ -163,6 +200,7 @@ async def capture_session(
     max_duration_s: float = 3 * 3600,
     checkpoint_every_s: float = 30,
     out_dir: str = CACHE_DIR,
+    session_end: "datetime.datetime | None" = None,
 ) -> dict[int, list[dict]]:
     """Connect to F1's live timing feed and capture real tyre New/Used flags
     until the session ends or `max_duration_s` elapses, whichever comes
@@ -174,6 +212,13 @@ async def capture_session(
     and does no correlation itself; it's the caller's job to pass the
     OpenF1 session_key this live session corresponds to, so
     engine.tyre_inventory can find the right file later.
+
+    `session_end`: the session's real scheduled end time (OpenF1's own
+    `date_end`), if the caller has it -- gates the SessionStatus-based
+    "finished" signal so a mid-session segment break (Q1/Q2 ending) can't
+    be mistaken for the whole session being over (see
+    _plausibly_really_over's docstring/SESSION_END_GRACE_S comment for the
+    real bug this fixes). None preserves the exact previous behaviour.
     """
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, f"{session_key}.json")
@@ -234,7 +279,7 @@ async def capture_session(
                 with open(out_path, "w") as f:
                     json.dump(extract_tyre_flags(state), f)
 
-            if _session_finished(state):
+            if _session_finished(state) and _plausibly_really_over(session_end):
                 break
 
     flags = extract_tyre_flags(state)

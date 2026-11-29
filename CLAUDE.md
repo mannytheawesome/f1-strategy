@@ -730,6 +730,155 @@ python backtest_full.py sweep       # phase 3: grid-search tunables (e.g. track_
       hit the identical wall; would need materially more seasons cached, or
       a shrinkage/pooling approach, to attempt responsibly.
 
+### Editorial bar: raise the briefing/debrief content to a real-strategist standard, for next season
+User-requested 2026-11-29, prompted by Ruth Buscombe's strategy Substack
+(ruthbuscombe.substack.com — a professional F1 strategist's pre-race
+briefings, post-race debriefs, and "What If?" counterfactuals) and by the
+user's own read of our site: "the stops, graded", "prior check", and "the
+rejoin trap and the leader's lapping tax" look sophisticated but "doesn't
+really make sense to the reader, and if a proper strategist looks at this
+it's basically useless." Explicitly NOT urgent — only one race left this
+season, no rush to implement, but the bar should be set now so next
+season's content is built against it from the start. Logged here (not
+just answered in chat) because it needs to survive to a future session.
+
+**What actually makes Buscombe's writing work, from a deep read of three
+full pieces (one pre-race briefing, one post-race review, one "What If?"
+counterfactual):**
+- Every claim pairs a **condition → a quantified cost → a decision rule**,
+  never just an opinion. "The pit loss is 20.5s and the degradation is
+  small → the undercut-fear stops that dragged first stops to laps 22-25
+  in 2025 were bait, not a real threat." "Soft-Soft-Medium puts the grip
+  tyre at high fuel (where grip doesn't matter) and the Medium at low fuel
+  (where it does) → it's the worst 2-stop on the table."
+- Real numbers everywhere, always with **units and often a sample size**:
+  pit loss under green/VSC/SC as three different numbers, not one; deg in
+  s/lap per compound; "eleven Mexico races, a 2-stop beat the 1-stop
+  twice"; "four of nine races since 2016 started under SC/VSC"; "cars on
+  tyres older than 15 laps gained a place 6% of the time across eight SC
+  restarts." The sample size is stated next to the rate, not hidden.
+  Explicit uncertainty where a number is soft ("a direction, not a
+  number"; "I can't tell you"; "I don't know why").
+- **Counterfactuals with a re-run outcome, not just a claim**: "give him
+  one normal stop on lap 59 and he crosses the line 13th instead of 17th"
+  — a changed input and a re-simulated result, exactly what
+  `engine/whatif.py`'s `run_whatif` already computes.
+- **Post-race scoring of the pre-race plan, in the open, including the
+  misses**: "Team Soft... here I am in the bucket" — she grades her own
+  prior call the same way a strategist would audit a decision after the
+  fact.
+- A **lap-indexed timeline** structure for the debrief (lap 2, lap 24,
+  laps 27-43, lap 65...), not a flat list of sections.
+- One recurring, load-bearing chart type: **every car's lap time plotted
+  against one reference driver's median lap** (a line above the reference
+  = faster). This is her single most common visual and we have nothing
+  equivalent.
+- **Events classified by mechanism**, not just counted: of the real
+  overtakes at a track across several years, how many were DRS/power
+  passes vs. needed a real pace gap vs. first-lap/restart/tyre-age-offset
+  — a genuinely analytical move (compare to this project's own already-
+  measured `OVERTAKE_PASS_THRESHOLD`/pass-rate calibration, which has the
+  raw data to do this but doesn't surface the breakdown).
+- What she does that's **hollow, explicitly flagged as the failure mode to
+  avoid**: metaphor standing in for a quantified effect ("the invisible
+  wall" instead of the actual lap-time cost), unfalsifiable claims
+  ("thirteen is only unlucky for those who believe in luck"), rhetorical
+  paragraphs that restate the thesis with no new analysis, and a headline
+  number presented with no uncertainty or sample size attached.
+
+**Audit of our current equivalents** (full section inventory pulled
+directly from `frontend/briefing.js`'s rendered `<h2>` titles):
+
+- **Solid, keep and sharpen:**
+  - `_grade_stops` (`engine/briefing.py`) — "the stops, graded" — is
+    actually well-calibrated: real per-compound deg curves, and the
+    SC/VSC pit-lane discount factors (0.78x/0.69x of the green-flag loss)
+    are themselves measured against 2023-2026 real data, not guessed. The
+    PROBLEM is presentation, not substance: it renders as a bare table
+    (driver/lap/compound change/age/gain/grade) with one LLM-written
+    sentence above it. A strategist reading Buscombe wants the
+    condition→cost→rule chain spelled out per stop ("pitted lap 31 onto
+    Medium with the Soft already 18 laps old — deg curve says that's
+    ~4.2s of tyre-time saved over the next 10 laps, graded GOOD"), not a
+    grade with no visible arithmetic.
+  - `prerace_scorecard`/"prior check" — structurally the right idea
+    (exactly Buscombe's "step one, scored" pattern), but presents as a
+    cold stats block (MAE, winner hit, podium hits) with no sense of
+    whether those numbers are actually good. Needs the MAE/hit-rate shown
+    against this project's own backtested baseline (84.8% winner-hit,
+    MAE 1.48 — already measured, see "Prediction accuracy" above) so a
+    reader knows whether THIS race's call was better or worse than usual,
+    not just what it was.
+  - `_track_position_cost`/`_undercut_power`/the "doors"/"the trade" —
+    already quantify a real cost in seconds, already measured against
+    real data (see the fourteenth/fifteenth prediction-accuracy issues
+    above) — close to the bar already, mostly needs narrative text that
+    states the number plainly rather than only showing it in a table.
+  - Tyre degradation model, pit loss, undercut shift — already
+    circuit-measured real numbers with confidence markers (HIGH/MEDIUM/
+    LOW, data_points, sessions) — the raw ingredients are there, they
+    just don't consistently reach the narrative/UI layer as plainly as
+    Buscombe's "soft 0.06s a lap, medium 0.12" one-liners.
+- **Hollow, fix or cut — exactly what the user flagged:**
+  - `lapping_tax` (`engine/race_charts.py`) is the clear case. Its two
+    constants, `TRAFFIC_WINDOW_S=25.0` and `TAX_PER_CAR_S=0.4`, are
+    flatly invented — not fit from any real data, unlike every other
+    constant this project has shipped this season (pit loss, SC rates,
+    DNF rates, undercut shift are all measured from real cache data with
+    a documented methodology). The UI caption ("a traffic-density proxy,
+    not a measured delta") is honest about this, but a full chart with a
+    precise-looking "cumulative tax: 4.3s" next to an admittedly-invented
+    number is exactly the "looks sophisticated, is actually hollow"
+    pattern from Buscombe's own worst moments (metaphor/guess dressed as
+    data). Fix: either measure a real per-lapped-car pace cost from the
+    cache (same methodology as `pit_loss.py`/`undercut_shift.py` — filter
+    to laps where a car is genuinely racing a lapped backmarker within
+    some real gap window, fit the actual time lost) before shipping it as
+    a number, or cut the chart down to a much smaller, clearly-labeled
+    footnote rather than a headline section.
+  - `rejoin_map`/"the rejoin trap" is a real, correctly-derived count
+    (how many cars a pitting leader rejoins behind), but ships with no
+    narrative tying it to an actual decision — it's a count and a line
+    chart with no "so pit lap 23 and you're in a DRS train with three
+    cars who'll cost you four seconds a lap for the next ten laps" style
+    conclusion. The data's fine; the write-up around it isn't doing the
+    job Buscombe's prose does.
+- **Missing entirely, worth adding next season:**
+  - A **median-lap-reference chart**: every driver's lap time plotted
+    against one reference driver's (the winner's, or the pole-sitter's)
+    median clean lap, line-above-reference = faster. This is the single
+    most load-bearing visual in professional strategy writing and this
+    project has nothing like it — `race_trace` (gap-to-leader) is
+    related but answers a different question (track position, not raw
+    pace). Would sit naturally alongside `_long_run_pace`'s existing
+    per-driver numbers, same underlying lap data.
+  - **Overtakes/key moments classified by mechanism** (DRS/power pass,
+    pace-gap pass, first-lap/restart, tyre-age-offset), not a flat list —
+    this project already has the raw overtake and pass-threshold data
+    (`engine/overtake_delta.py`, the real pass-rate calibration logged
+    above) to do this classification; it just isn't surfaced that way in
+    "Key moments".
+  - **Explicit sample-size/uncertainty callouts next to every headline
+    rate**, consistently, not just in code comments — SC rate, DNF rate,
+    pit loss, undercut shift all already carry a real `n` and a
+    measured-vs-default flag internally; the UI should say "n=20 real
+    matched drivers" the way Buscombe says "eleven Mexico races" rather
+    than presenting the final number alone.
+- **Narrative-generation prompts** (`PRERACE_SYSTEM`/`NARRATIVE_SYSTEM` in
+  `engine/prerace.py`/`engine/briefing.py`) should be rewritten to
+  explicitly require the condition→cost→rule chain and an uncertainty
+  statement wherever a number is soft, modeled directly on the concrete
+  examples above — not just "write a race-morning strategy briefing."
+  This is a prompt-engineering change, cheap to try, worth doing before
+  any new chart work.
+
+**Deliberately not done tonight**: no code changes from this entry — the
+user asked for a deep dive and a standard to build against, explicitly
+not an implementation this close to the season's last race. Treat this
+as the brief for whoever (human or a future session) does the next-season
+content redesign; the concrete file-level pointers above are the starting
+list, not a final spec.
+
 ### Product / UI
 - [x] Wire `/api/tyre_inventory` into the FP/Race left panel (backend done). Done
       2026-08-17: the panel markup, CSS, and render function already existed but
@@ -4267,6 +4416,307 @@ bump -- pack shape unchanged. New test
 `test_output_config_pins_effort_to_low` in
 `tests/test_narrative_prompt_caching.py`. Full suite: 442 passed, 7
 deselected.
+
+### Qatar 2026: a 27-lap max-stint FIA directive made the whole strategy model confidently wrong — FLAGGED, NOT FIXED, 2026-11-29
+
+User flagged mid-weekend, race day: both this chat's answer and production's
+own live narrative said "one stop" for Qatar, while the user's screenshots
+of the site's own charts (Expected Pit Stop Strategies & Windows, Tyres
+Available for Race) showed every strategy running two stops. Checked
+OpenF1's `race_control` feed for this meeting directly -- zero mention of
+any tyre-wear directive, mandatory stop, or stint cap. Confirmed: this is
+an FIA pre-event technical directive (precedent: the real Qatar 2023 GP's
+~18-lap stint cap over kerb-induced sidewall wear), a document class
+`build_prerace_data`'s pipeline has **no ingestion path for at all** --
+`unknowns` is a fixed watch-list, not a race-notes channel, and
+`resurfacing_caveat` is the only other near-miss and it's circuit-specific
+boilerplate, not a generic override slot. Grepped for any existing
+"technical_directive"/"circuit_note"/"special_rule" mechanism project-wide:
+none exists.
+
+The real rule, per the user: a 27-lap maximum stint length (not "must pit
+by lap 27," which was my first wrong read -- a stint-length cap, same
+shape as the 2023 precedent). Over a 57-lap race that makes 2 stops the
+legal minimum (3 stints, each capped at 27), which **invalidates every one
+of `stop_decision`'s 1-stop candidates outright** (all five have a stint of
+33+ laps) and reorders the 2-stop ranking: `HARD-MEDIUM-SOFT` (max stint 26,
++29.5s vs. the now-moot 1-stop baseline) is the fastest *legal* plan, with
+`HARD-SOFT-MEDIUM` (+29.9s) and `HARD-MEDIUM-HARD` (+30.1s) close behind --
+but `MEDIUM-HARD-SOFT` (+30.0s) and `MEDIUM-SOFT-HARD` (+30.8s), despite
+ranking well on raw time, are each illegal by 1-2 laps (max stint 28 and 29)
+and have to be excluded by hand. None of this is visible from
+`stop_decision`'s own `optimal_stops` field, which still said 1 throughout.
+
+**Second, independent root cause, same session:** user pushed back again --
+`HARD-HARD-MEDIUM` was "the go to", SOFT "unlikely... too much wear" --
+and that sequence genuinely never appears anywhere in `strategies`/
+`stop_decision`'s output either. Traced it to `engine/prerace.py:1947`
+passing `forbid_repeat_compound=True` into `optimize_strategy`
+(`engine/predictor.py:1050`), which at line 1131 excludes any plan that
+pits onto the same compound currently fitted -- a deliberate general-case
+assumption ("why fit an identical tyre") that is exactly backwards once a
+stint cap forces an early stop regardless of tyre condition: fitting
+another fresh HARD is then the sane low-risk move, not a wasted one.
+Recomputed by hand with the engine's own `_stint_time` and this weekend's
+real deg curves (`SOFT` 0.1968 s/lap vs `MEDIUM` 0.0714 vs `HARD` 0.0367 --
+SOFT genuinely degrades 2.7-5.4x faster, hard evidence behind the user's
+wear concern) plus the real per-driver tyre stock (most of the top 10 have
+only 1 fresh MEDIUM set but 2 fresh HARD sets, so MEDIUM-repeat plans that
+edge out HARD-HARD-MEDIUM on pure pace in an unconstrained search are
+themselves illegal for most of the grid once stock is enforced). Result,
+stint-cap + stock-constrained: `HARD-MEDIUM-SOFT` nominal best, but
+`HARD-HARD-MEDIUM` only +0.21s behind -- genuine noise, and the one that
+avoids SOFT's real wear risk entirely. Scratch script (not committed, not
+part of the shipped engine):
+`/private/tmp/claude-501/-Users-mannytheawsome/7cf3751d-a8a7-4d59-9648-3c18693f71e6/scratchpad/qatar_stint_cap_calc.py`.
+
+So the shipped `stop_decision`/`strategies` output was wrong for at least
+two compounding, independent reasons tonight: no stint-cap input at all,
+and a structural same-compound-repeat ban that hides the specific shape a
+stint-cap scenario actually wants. User explicitly chose NOT to build a
+general override mechanism tonight (race was about to start) -- this was a
+by-hand correction for this one race, not a code change.
+`engine/prerace.py`'s `stop_decision`/`strategies` functions are unchanged
+and **will make the same wrong "optimal_stops" call on any future race
+with a similar directive** until a real fix exists. The honest shape of a
+fix: some per-race, per-circuit override input (a
+`max_stint_laps` constraint threaded into the stop/strategy search,
+sourced from a human reading the FIA event notes/technical directives --
+not something OpenF1 or any session-telemetry feed will ever surface on
+its own), *and* `forbid_repeat_compound` needs to become conditional on
+whether such a cap is active for the race, rather than always-on -- not
+attempted, not designed, left for a future session.
+
+### Tyre availability was wrong all race weekend, two independent root causes found and fixed, 2026-11-29
+User reported (after the Qatar race finished) that the "tyres available for
+race" chart "has been a problem at every race this season" and asked for a
+real fix, not another by-hand correction. Investigated from first
+principles rather than patching the one Qatar number: pulled the real
+OpenF1 stint and pit-lane data for RUS's Qatar FP1 directly and traced it
+through the actual pipeline, which surfaced two completely independent
+bugs stacked on top of each other.
+
+**Bug 1 — a confirmed real pit stop got "fixed" into a phantom new tyre
+(`data/live.py`).** RUS had a genuine, OpenF1-confirmed pit-lane visit at
+Qatar FP1 lap 7 (47.3s lane time) that was a no-tyre-change box stop --
+OpenF1's own data proves it: the stint row starting right after it reports
+`tyre_age_at_start=6`, continuing the SAME physical tyre, not a fresh one.
+`_merge_stint_fragments` correctly recognises this (same compound, same
+implied fitting lap) and folds the two rows into one continuous
+lap-1-to-11 span. But `_split_stints_on_missing_pit_stops` runs right
+after it with no memory of that decision: it sees a real, confirmed pit
+lap (from the separate `pit` endpoint) with no surviving stint boundary
+nearby -- because the boundary got correctly merged away -- and "fixes"
+that by re-splitting the span AND resetting `tyre_age_at_start` to 0 for
+the second half, inventing a second MEDIUM set that was never fitted.
+Reproduced exactly: before the fix, `get_stints(11421)` returned RUS's
+MEDIUM stint as two separate age-0 rows (1-7, 8-11); the real shape is one
+continuous 1-11 run.
+
+Fixed by adding `_confirmed_continuation_lap_starts(rows)`, computed from
+the RAW (pre-merge) rows using the identical evidence
+`_merge_stint_fragments`'s own "sets" pass already trusts (same compound,
+same `lap_start - tyre_age_at_start`), and threading it into
+`_split_stints_on_missing_pit_stops` as an additional exclusion: a real
+pit lap within tolerance of an already-confirmed continuation is a
+known no-tyre-change box stop, not a missing split. Backward compatible
+(new parameter defaults to `None`/no-op for every other existing caller).
+6 new tests (`tests/test_stint_pit_reconciliation.py`,
+`TestConfirmedContinuationSuppressesPhantomReset` — including a full
+`get_stints` end-to-end reproduction of the exact real Qatar shape).
+
+**Quantifying it, not just anecdotally:** wrote a season-wide scan
+(comparing every Practice/Qualifying session's real `pit` data against
+where `_merge_stint_fragments` already decided a span was a confirmed
+continuation) across all 24 completed 2026 race weekends. Finding, and the
+honest caveat that comes with it: OpenF1's own `pit` endpoint has **zero**
+data at all for every session in the first 20 race weekends of this season
+(Australia through Azerbaijan plus the October Bahrain round) -- `pit`
+genuinely returns `{"detail": "No results found."}` for every one of those
+sessions, confirmed directly, not a scan-script bug (also caught and fixed
+a real bug in the scan script itself along the way: it was retrying that
+exact "No results found." response as a transient failure for up to 105s
+per empty session, which is what made the scan look hung rather than just
+slow). Where `pit` data DOES exist -- the last 4 weekends, Mexico City
+(1298) through Qatar (1301) -- this bug fired **300 times** across 14 of
+16 Practice/Qualifying sessions, affecting 33 distinct drivers: 158 SOFT,
+91 MEDIUM, 29 HARD, 14 INTERMEDIATE, 8 WET phantom-reset events. So "every
+race this season" doesn't hold literally (most of the season has no `pit`
+data to trigger it on), but for every weekend where OpenF1 actually
+provides the pit-lane feed this bug depends on, it fired on nearly every
+session, at real scale -- not a one-off Qatar anecdote.
+
+**Bug 2 — the pre-race pack cache can freeze an incomplete snapshot
+forever (`engine/prerace.py`).** Found investigating why re-running the
+IDENTICAL tyre-inventory computation for Qatar produced a materially
+different answer depending on when it ran: a live-production pull taken
+seconds after Qualifying completed and a pull taken hours later had the
+exact same `generated_at` timestamp, proving the cached pack was never
+rebuilt in between. Root cause: `get_prerace_briefing`'s cache only
+invalidates on `source_keys` changing (a new session completing) or
+`pack_version` changing -- it has no concept of "this session only just
+ended and OpenF1 might still be backfilling it." Once Qualifying is a
+race's last source (the race itself is excluded from `sources` by
+`_is_grand_prix`), `source_keys` never changes again before the race
+actually runs, so a pack built in the few minutes right after Qualifying
+ends -- exactly when real visitor traffic spikes, checking the grid and
+tyre picture -- can lock in whatever OpenF1 had backfilled by that moment,
+permanently, for the rest of the weekend.
+
+Fixed with `PACK_SETTLE_S = 300` (mirrors `data.live._ttl_for_session`'s
+existing 300s settle convention) and `_latest_session_end(sources)`: a
+cached pack is now untrustworthy, regardless of `same_shape`, if either
+(a) the current request is still inside the settle window for the latest
+source session, or (b) the CACHED pack's own `generated_at` was itself
+captured inside that window (self-healing -- the next request past the
+window forces exactly one corrective rebuild, after which its own
+`generated_at` is safely clear and this stops firing). A freshness-only
+rebuild reuses an already-successful cached narrative rather than
+re-triggering the LLM call purely because the underlying data needed a
+refresh -- only `build_prerace_data` reruns, not `generate_structured_narrative`.
+3 new tests (`tests/test_prerace_briefing_cache.py`,
+`TestSettleWindowAgainstStaleOpenF1Backfill`).
+
+Re-verified both fixes together against the real Qatar data: RUS's SOFT
+reading moved from `used=1/new=3` (the stale, phantom-inflated number) to
+`used=4/new=0` -- not a perfect match against the external tyre-count
+reference the user compared against (which showed `used=3`), but a
+dramatic swing in the right direction on the right compound, confirming
+the dominant error source was exactly these two bugs rather than a deeper
+flaw in `engine/tyre_inventory.py`'s reconciliation logic itself (already
+revised six times this season, see the long history above -- this was not
+a seventh revision of that algorithm, it was dirty input reaching it from
+two layers below). The remaining 1-set gap is consistent with OpenF1's
+well-documented data ceiling already noted in `engine/tyre_inventory.py`'s
+own module docstring: no per-physical-tyre-set ID exists in the feed, so
+a scrubbed/reissued set genuinely can't always be told apart from a
+discarded one from stint data alone. Full suite 451/451 passing after
+both fixes (up from 442 at the start of this investigation).
+
+### Follow-up, same night: "can we build a system that does better?" — a real ground-truth system already existed, with three wiring bugs
+User asked directly whether a better system could be built, rather than
+accepting the data-ceiling conclusion above. The honest answer: **it
+already exists.** `data/live_timing_feed.py` (added an earlier session,
+2026-11-01) connects to F1's own live SignalR timing feed and captures
+the genuine declared `New`/`used` flag per stint — not an age-based
+guess — and `data/live_tyre_scheduler.py` runs this automatically in a
+background thread (started from `api/main.py`'s lifespan hook) the moment
+any session goes live. Confirmed directly against production
+(`/api/debug/live_capture_status`): the scheduler was alive and had
+successfully captured real flags for all four of Qatar's sessions. The
+reason none of this showed up in the investigation above is mundane: I'd
+been testing against my own empty *local* cache the whole time — the
+captures only ever existed on production's persistent volume. Pulling
+them via `/api/debug/live_capture_detail` and feeding them into
+`compute_inventory` surfaced the real mechanism was sound but had three
+real bugs stacked on top of it, none previously caught because nobody had
+compared its actual output against ground truth end to end before.
+
+**Bug A — positional misalignment between the merged stint list and the
+live feed's own granularity (`engine/prerace.py`).**
+`live_flags_by_session`'s matching in `compute_inventory` assumes
+positional correspondence between `driver_stints` and the real captured
+list. But `engine/prerace.py` was feeding it `get_stints()`'s output —
+already merged by `_merge_stint_fragments`/`_split_stints_on_missing_pit_stops`
+/`_merge_stints_without_matching_pit_stop` — while the live feed reports
+one entry per genuine OpenF1 `stint_number`, same granularity as the RAW
+(pre-merge) rows. Confirmed directly: RUS's real Qatar FP1 capture had 5
+entries; `get_stints()`'s merged output had only 4 (after the swallowed-
+boundary fix above correctly merged two of them into one span) — feeding
+a 4-row list against a 5-entry live list silently misaligns every stint
+from that point on, assigning compound A's real flag to compound B's
+stint. Fixed by extracting the null-only sanitising step out of
+`get_stints` into a new `get_raw_stints()` (same first loop, no merge
+pipeline), and having `engine/prerace.py`'s inventory loop call
+`load_captured_flags` FIRST, using `get_raw_stints` for any session that
+has real captured data and falling back to the merged `get_stints`
+otherwise — exactly matching the granularity the live feed actually
+reports at. 2 new tests (`tests/test_prerace_charts.py`,
+`TestLiveCapturedFlagsFixQatarTyreInventory::test_raw_granularity_is_actually_used_not_the_merged_one`
+asserts this directly: 5 raw rows vs 4 merged rows for the real data).
+
+**Bug B — the non-Qualifying same-session cap overriding a genuine live
+flag (`engine/tyre_inventory.py`).** The "cap at 1 real group per compound
+per session outside Qualifying" rule exists purely to protect the
+unreliable `tyre_age_at_start==0` guess from Practice's pit-lane in/out
+fragments (see the comment above `compute_inventory`). It had no business
+also overriding a REAL, live-confirmed `new: true` flag — that isn't a
+guess the cap needs to protect against. Confirmed directly: RUS's real
+Qatar FP3 had a second, genuinely fresh SOFT fitted mid-session
+(live-declared `new: true`) after an earlier SOFT had already been
+touched that session; the cap silently folded it into the earlier span
+regardless. Fixed: `starts_new_group` now also bypasses the cap when
+`live_confirmed` is true, same trust level Qualifying already gets.
+3 new tests (`tests/test_tyre_inventory.py`,
+`TestLiveConfirmedBypassesSameSessionCap`).
+
+**Verification, both fixes combined, against the full real Qatar grid**
+(not just RUS): MEDIUM and HARD now match the external tyre-availability
+reference **exactly for all 22 drivers** — a clean sweep, not a
+coincidence (NOR/PIA's distinctively different 2/1 Medium/Hard split
+from the rest of the top 10 came out correct too, which rules out a
+uniform-default false match). SOFT matched exactly for 9 of 22 drivers
+(BEA, GAS, HUL, SAI, ALB, ALO, STR, BOT, PER), was off by one in the
+used/discarded split only (the "how many left" answer was still right)
+for 2 more (COL, CAM), and was still wrong for the rest — concentrated
+specifically among deep-Q3 runners (RUS, ANT, HAD, VER, NOR, PIA, LEC,
+LIN, HAM, LAW), not randomly distributed.
+
+**Bug C — the capture terminates at a Qualifying SEGMENT boundary, not
+the real end of the session (`data/live_timing_feed.py`).** Traced the
+SOFT pattern above to its root: compared each driver's real stint count
+against how many of their stints the Qatar Qualifying capture actually
+confirmed. The split was clean and total — every driver who advanced to
+Q2/Q3 (more real stints) got a capture that was SHORT; every driver
+eliminated in Q1 (fewer real stints) got a COMPLETE capture. That's the
+signature of `_session_finished` firing on F1's own `SessionStatus`
+reporting "Finished" at the end of Q1 itself (a real, momentary status
+between segments), not only once at the session's true end — a naive
+string check can't tell a segment break from the whole session being
+over, and it has no way to know the difference without also knowing the
+session's real scheduled end time, which `capture_session` was never
+given. Fixed: `capture_session` now takes an optional `session_end`
+(the session's real OpenF1 `date_end`) and only honours the
+status-based "finished" signal once within `SESSION_END_GRACE_S=120`
+seconds of it (or past it) — `data/live_tyre_scheduler.py`'s `_tick`
+already has this value on hand (it's how it decided the session was live
+in the first place) and now threads it through `_run_capture`. `None`
+(the old default, e.g. for `capture_live_tyres.py` run ad hoc) preserves
+the exact previous behaviour. 9 new tests across
+`tests/test_live_timing_feed.py::TestPlausiblyReallyOver` and
+`tests/test_live_tyre_scheduler.py::TestTickPassesRealSessionEndThrough`.
+
+**What this does and doesn't fix.** Going forward, every live-captured
+session gets the real session end time, so this specific failure mode
+can't recur for future races. It can NOT retroactively fix Qatar's
+already-captured, already-short Qualifying data — there's no replay
+channel for F1's live timing feed (see `data/live_timing_feed.py`'s own
+module docstring), so the deep-Q3 runners' SOFT counts for this one race
+will keep showing the undercounted reserve until the season's next
+similar session is captured correctly and the pattern can be confirmed
+fixed on fresh data. Logged here rather than silently left for a future
+session to rediscover the same correlation from scratch.
+
+A real, unrelated, PRE-EXISTING test failure was surfaced as a side
+effect of this investigation, not caused by it:
+`TestRealMeetingIntegration::test_monza_medium_hard_uses_monzas_own_calibrated_shift`
+fails identically on the original, unmodified codebase (confirmed via
+`git stash`) — current live Monza data no longer produces a MEDIUM→HARD
+candidate in the top strategies at all. Unrelated to tyre inventory
+(concerns pit-strategy candidate generation), left exactly as found,
+not investigated further tonight. Also fixed, as a drive-by: this
+session's own edits to `tests/test_prerace_charts.py` had accidentally
+detached the pre-existing `@pytest.mark.integration` marker from
+`TestRealMeetingIntegration` (an insertion landed between the decorator
+and the class it marked), which silently made ~50 real-network tests run
+on every default `pytest tests/` invocation instead of being skipped —
+caught immediately from the suite's run time jumping from ~2s to ~140s,
+not from a failure. Re-marked correctly; verified the default run is
+back to excluding integration tests (`461 passed, 9 deselected` in ~2s).
+
+Full suite 461/461 passing (default run, network-free); 10/11 passing
+under `pytest -m integration` (the one Monza failure pre-existing, per
+above).
 
 ### Docs — where detail is still thin
 - [ ] `engine/predictor.py` internals deserve a dedicated design note (the DP in

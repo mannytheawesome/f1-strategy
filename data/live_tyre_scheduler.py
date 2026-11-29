@@ -53,10 +53,10 @@ def _live_session_now(sessions: list[dict]) -> dict | None:
     return None
 
 
-def _run_capture(session_key: int) -> None:
+def _run_capture(session_key: int, session_end: datetime | None) -> None:
     from data.live_timing_feed import capture_session
     try:
-        asyncio.run(capture_session(session_key))
+        asyncio.run(capture_session(session_key, session_end=session_end))
     except Exception:
         pass   # connection dropped or similar -- the session is still
                # marked live next tick, but we won't retry mid-session;
@@ -85,7 +85,15 @@ def _tick() -> None:
             return
         _capturing.add(session_key)
 
-    threading.Thread(target=_run_capture, args=(session_key,),
+    session_end = None
+    end_str = live.get("date_end")
+    if end_str:
+        try:
+            session_end = parse_dt(end_str)
+        except Exception:
+            session_end = None
+
+    threading.Thread(target=_run_capture, args=(session_key, session_end),
                      daemon=True, name=f"tyre-capture-{session_key}").start()
 
 

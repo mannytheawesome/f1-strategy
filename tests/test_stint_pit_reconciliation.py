@@ -18,7 +18,19 @@ This is a MISSING-boundary fix only -- it does not second-guess a compound
 `stints` already reports for an existing row, only adds a boundary where a
 confirmed real pit-lane visit has no stint-row counterpart at all.
 """
-from data.live import _split_stints_on_missing_pit_stops
+import pytest
+
+import data.live as live
+from data.live import (_split_stints_on_missing_pit_stops,
+                        _confirmed_continuation_lap_starts, get_stints)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_cache(tmp_path, monkeypatch):
+    monkeypatch.setattr(live, "_cache", {})
+    monkeypatch.setattr(live, "_stale", {})
+    monkeypatch.setattr(live, "HTTP_CACHE_DB_PATH", str(tmp_path / "http_cache.db"))
+    yield
 
 
 def _stint(driver, compound, lap_start, lap_end, tyre_age=0):
@@ -139,3 +151,96 @@ class TestMissingPitSplit:
         pits = [_pit(3, 50)]
         result = _split_stints_on_missing_pit_stops(stints, pits)
         assert result == stints
+
+
+class TestConfirmedContinuationSuppressesPhantomReset:
+    """Real bug found 2026-11-29 against Qatar 2026 data: RUS's FP1 had a
+    genuine, OpenF1-confirmed pit-lane visit at lap 7 (47.3s lane time) that
+    was a no-tyre-change box stop -- the raw stint row starting right after
+    it reported tyre_age_at_start=6, proof the same physical tyre carried
+    on. _merge_stint_fragments correctly folds that into one continuous
+    span, but _split_stints_on_missing_pit_stops used to see a real pit lap
+    with no surviving boundary nearby (the boundary got merged away) and
+    "fix" that by re-splitting the span AND resetting tyre_age_at_start to
+    0 for the second half -- inventing a MEDIUM set that was never fitted,
+    straight from data that had already proven the opposite. This inflated
+    tyre-availability counts every time a Practice session had a genuine
+    no-tyre-change pit visit, which a season-wide scan found is common."""
+
+    def test_confirmed_continuation_lap_starts_finds_the_shared_fitting_lap(self):
+        # Raw (pre-merge) rows: lap_start=7's age(6) implies the same
+        # fitting lap (1) as the lap_start=1 row -- same physical tyre.
+        rows = [
+            _stint(63, "MEDIUM", 1, 6, tyre_age=0),
+            _stint(63, "MEDIUM", 7, 11, tyre_age=6),
+        ]
+        assert _confirmed_continuation_lap_starts(rows) == {63: {7}}
+
+    def test_unrelated_rows_produce_no_confirmed_laps(self):
+        rows = [
+            _stint(63, "MEDIUM", 1, 6, tyre_age=0),
+            _stint(63, "SOFT", 7, 13, tyre_age=0),   # different compound, genuinely fresh
+        ]
+        assert _confirmed_continuation_lap_starts(rows) == {}
+
+    def test_real_pit_lap_on_a_confirmed_continuation_is_not_split(self):
+        # Already merged into one span (as _merge_stint_fragments would
+        # produce) -- the real pit lap 7 lands inside it, but it's a
+        # confirmed continuation, not a missing boundary.
+        stints = [_stint(63, "MEDIUM", 1, 11, tyre_age=0)]
+        pits = [_pit(63, 7)]
+        confirmed = {63: {7}}
+        result = _split_stints_on_missing_pit_stops(stints, pits, confirmed)
+        assert result == stints
+
+    def test_confirmed_continuation_does_not_suppress_a_genuinely_different_pit_lap(self):
+        # A confirmed continuation at lap 7 must not blanket-suppress an
+        # unrelated real pit lap elsewhere in the same stint.
+        stints = [_stint(63, "MEDIUM", 1, 20, tyre_age=0)]
+        pits = [_pit(63, 7), _pit(63, 15)]
+        confirmed = {63: {7}}
+        result = _split_stints_on_missing_pit_stops(stints, pits, confirmed)
+        shape = sorted((s["lap_start"], s["lap_end"]) for s in result)
+        assert shape == [(1, 15), (16, 20)]
+
+    def test_no_confirmed_continuation_param_behaves_exactly_as_before(self):
+        # Backward compatible: omitting the new parameter must not change
+        # any existing caller's behaviour.
+        stints = [_stint(63, "MEDIUM", 1, 11, tyre_age=0)]
+        pits = [_pit(63, 7)]
+        result = _split_stints_on_missing_pit_stops(stints, pits)
+        assert len(result) == 2   # still splits -- no confirmed-continuation evidence given
+
+    def test_get_stints_end_to_end_reproduces_the_real_qatar_rus_fp1_fix(self, monkeypatch):
+        # The exact real shapes pulled from OpenF1 for meeting 1301 (Qatar
+        # 2026), session 11421 (FP1), driver 63 (RUS): a genuine pit visit
+        # at lap 7 with no tyre change, reported by OpenF1 itself via
+        # tyre_age_at_start=6 continuing from the prior stint.
+        raw_stints = [
+            {"driver_number": 63, "stint_number": 1, "lap_start": 1, "lap_end": 6,
+             "compound": "MEDIUM", "tyre_age_at_start": 0},
+            {"driver_number": 63, "stint_number": 2, "lap_start": 7, "lap_end": 11,
+             "compound": "MEDIUM", "tyre_age_at_start": 6},
+            {"driver_number": 63, "stint_number": 3, "lap_start": 12, "lap_end": 18,
+             "compound": "SOFT", "tyre_age_at_start": 0},
+        ]
+        raw_pits = [
+            {"driver_number": 63, "lap_number": 1},
+            {"driver_number": 63, "lap_number": 7},
+            {"driver_number": 63, "lap_number": 12},
+        ]
+
+        def fake_get(endpoint, **params):
+            if endpoint == "stints":
+                return raw_stints
+            if endpoint == "pit":
+                return raw_pits
+            return []
+
+        monkeypatch.setattr(live, "_get", fake_get)
+        result = get_stints(11421)
+        medium = sorted((s["lap_start"], s["lap_end"], s["tyre_age_at_start"])
+                         for s in result if s["compound"] == "MEDIUM")
+        # Before the fix this came back as TWO age-0 rows (1-7, 8-11) --
+        # a phantom second MEDIUM set that was never fitted.
+        assert medium == [(1, 11, 0)]

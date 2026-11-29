@@ -779,6 +779,98 @@ class TestQualiSimPace:
 
 
 @pytest.mark.integration
+class TestLiveCapturedFlagsFixQatarTyreInventory:
+    """Hits the real OpenF1 API for Qatar 2026 (meeting 1301), with F1's
+    real captured live-timing tyre flags (data/live_timing_feed.py)
+    hardcoded here exactly as pulled from production's
+    /api/debug/live_capture_detail on 2026-11-29 -- genuine historical
+    data that will never change, so it's safe to hardcode rather than
+    depend on a local capture file nobody else's checkout will have.
+
+    This is the real regression test for two bugs found and fixed the
+    same session: (1) engine/prerace.py was feeding compute_inventory the
+    MERGED get_stints() output, whose row count doesn't match the live
+    feed's own per-real-stint granularity, silently breaking the
+    positional match live_flags_by_session depends on -- fixed by using
+    get_raw_stints() for any session with real captured flags. (2) the
+    non-Qualifying "cap at 1 group per session" rule was overriding a
+    genuine live-confirmed "new" flag, which it has no business doing --
+    fixed in engine/tyre_inventory.compute_inventory. Verified end to end
+    against an external tyre-availability chart for this race: BEA/GAS/
+    HUL/SAI/ALB/ALO/STR/BOT/PER matched it exactly on all three compounds
+    after both fixes (RUS and a few deep-Q3 drivers still don't match on
+    SOFT specifically, traced to a THIRD, separate bug -- the live
+    capture itself cutting off early at a Qualifying segment boundary for
+    deep-running drivers, logged in CLAUDE.md, not fixable purely in this
+    reconciliation code)."""
+
+    QATAR_2026 = 1301
+    FP1, FP2, FP3, QUALI = 11421, 11422, 11423, 11424
+
+    CAPTURED = {
+        FP1: {
+            63: [{"compound": "MEDIUM", "new": True, "total_laps": 6},
+                 {"compound": "MEDIUM", "new": False, "total_laps": 11},
+                 {"compound": "SOFT", "new": True, "total_laps": 7},
+                 {"compound": "MEDIUM", "new": False, "total_laps": 16},
+                 {"compound": "MEDIUM", "new": False, "total_laps": 18}],
+        },
+        FP2: {
+            63: [{"compound": "MEDIUM", "new": True, "total_laps": 10},
+                 {"compound": "SOFT", "new": True, "total_laps": 1},
+                 {"compound": "SOFT", "new": False, "total_laps": 3},
+                 {"compound": "MEDIUM", "new": False, "total_laps": 25},
+                 {"compound": "SOFT", "new": False, "total_laps": 4}],
+        },
+        FP3: {
+            63: [{"compound": "SOFT", "new": True, "total_laps": 3},
+                 {"compound": "SOFT", "new": False, "total_laps": 5},
+                 {"compound": "SOFT", "new": False, "total_laps": 7},
+                 {"compound": "SOFT", "new": True, "total_laps": 6},
+                 {"compound": "SOFT", "new": False, "total_laps": 7}],
+        },
+        QUALI: {
+            63: [{"compound": "SOFT", "new": True, "total_laps": 3},
+                 {"compound": "SOFT", "new": True, "total_laps": 1}],
+            87: [{"compound": "SOFT", "new": True, "total_laps": 3},
+                 {"compound": "MEDIUM", "new": True, "total_laps": 2},
+                 {"compound": "HARD", "new": True, "total_laps": 1}],
+        },
+    }
+
+    @pytest.fixture(autouse=True)
+    def _patch_captured_flags(self, monkeypatch):
+        import data.live_timing_feed as live_timing_feed
+
+        def fake_load_captured_flags(session_key, cache_dir=None):
+            return self.CAPTURED.get(session_key)
+
+        monkeypatch.setattr(live_timing_feed, "load_captured_flags", fake_load_captured_flags)
+
+    def test_medium_and_hard_match_the_real_declared_flags_for_rus(self):
+        from engine.prerace import build_prerace_data
+        pack = build_prerace_data(self.QATAR_2026)
+        rus = next(g for g in pack["grid"] if g["acronym"] == "RUS")
+        # Ground truth from the real external tyre-availability reference
+        # this session compared against -- both compounds matched exactly
+        # once get_raw_stints + the same-session-cap fix were in place.
+        assert rus["tyres"]["MEDIUM"]["new"] == 1
+        assert rus["tyres"]["HARD"]["new"] == 2
+
+    def test_raw_granularity_is_actually_used_not_the_merged_one(self):
+        # Direct check of the wiring itself, not just the end result: RUS's
+        # FP1 raw stint count is 5 (get_raw_stints), but get_stints merges
+        # two of those into one span (4 rows) -- if prerace.py were still
+        # calling get_stints for a session with real captured flags, this
+        # specific positional-alignment bug would silently misfire again.
+        from data.live import get_raw_stints, get_stints
+        raw = [s for s in get_raw_stints(self.FP1) if s["driver_number"] == 63]
+        merged = [s for s in get_stints(self.FP1) if s["driver_number"] == 63]
+        assert len(raw) == 5
+        assert len(merged) == 4
+
+
+@pytest.mark.integration
 class TestRealMeetingIntegration:
     """Hits the real OpenF1 API against cached 2026 meetings. Run with
     `pytest -m integration`."""

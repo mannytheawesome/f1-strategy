@@ -10,8 +10,11 @@ pitwall project's own field reads).
 import json
 import os
 
+from datetime import datetime, timedelta, timezone
+
 from data.live_timing_feed import (
-    _deep_merge, _session_finished, extract_tyre_flags, load_captured_flags,
+    _deep_merge, _session_finished, _plausibly_really_over,
+    extract_tyre_flags, load_captured_flags,
 )
 
 
@@ -106,6 +109,37 @@ class TestSessionFinished:
 
     def test_no_status_yet_is_not_finished(self):
         assert not _session_finished({})
+
+
+class TestPlausiblyReallyOver:
+    """Real bug found 2026-11-29: Qatar 2026 Qualifying captures came back
+    SHORT exactly for drivers who advanced to a later segment (Q2/Q3) --
+    every driver eliminated after Q1 got a complete capture. That's
+    `_session_finished` firing on F1's own "Finished" status at the end of
+    Q1 itself, not the true end of the whole Qualifying session. Gating it
+    on the session's real scheduled end time (minus a grace window) stops
+    a segment break from being mistaken for the session actually ending."""
+
+    def test_no_session_end_given_preserves_old_behaviour(self):
+        assert _plausibly_really_over(None) is True
+
+    def test_well_before_scheduled_end_is_not_really_over(self):
+        far_future = datetime.now(timezone.utc) + timedelta(minutes=20)
+        assert _plausibly_really_over(far_future) is False
+
+    def test_within_grace_window_of_scheduled_end_is_really_over(self):
+        almost_there = datetime.now(timezone.utc) + timedelta(seconds=60)
+        assert _plausibly_really_over(almost_there) is True
+
+    def test_past_scheduled_end_is_really_over(self):
+        already_past = datetime.now(timezone.utc) - timedelta(minutes=5)
+        assert _plausibly_really_over(already_past) is True
+
+    def test_naive_datetime_is_treated_as_utc(self):
+        # OpenF1's date_end strings always carry a timezone, but a caller
+        # could still hand this a naive datetime -- must not crash.
+        naive_far_future = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(minutes=20)
+        assert _plausibly_really_over(naive_far_future) is False
 
 
 class TestLoadCapturedFlags:

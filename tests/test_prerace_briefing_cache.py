@@ -205,3 +205,111 @@ class TestNarrativeGatedOnQualifying:
                 assert briefing["narrative"] is None
         finally:
             _cleanup()
+
+
+class TestSettleWindowAgainstStaleOpenF1Backfill:
+    """Real production bug found 2026-11-29 (Qatar 2026, meeting 1301):
+    OpenF1 can still be backfilling a session's stint/lap data for a few
+    minutes after `date_end`. Once Qualifying is the last source (the race
+    itself is excluded from `sources`), `source_keys` never changes again
+    before the race runs -- so a pack built inside that settle window froze
+    an incomplete tyre-inventory snapshot FOREVER (confirmed: the same
+    `generated_at` timestamp came back hours apart). See CLAUDE.md
+    2026-11-29."""
+
+    def _quali_source(self, seconds_ago: float):
+        end = datetime.now(timezone.utc) - timedelta(seconds=seconds_ago)
+        return [{"session_key": 999, "session_type": "Qualifying",
+                  "session_name": "Qualifying", "date_end": end.isoformat()}]
+
+    def test_rebuilds_data_while_still_inside_the_settle_window(self):
+        # First build happens 30s after Qualifying ended -- still settling.
+        _cleanup()
+        calls = {"build": 0, "narrative": 0}
+
+        def fake_build(meeting_key, total_laps=None):
+            calls["build"] += 1
+            return {"fake": "pack", "n": calls["build"]}
+
+        def fake_narrative(*args, **kwargs):
+            calls["narrative"] += 1
+            return {"ok": True}
+
+        try:
+            with patch.object(prerace, "build_prerace_data", side_effect=fake_build), \
+                 patch.object(prerace, "generate_structured_narrative", side_effect=fake_narrative), \
+                 patch.object(prerace, "_prerace_sources", return_value=self._quali_source(30)):
+                first = prerace.get_prerace_briefing(MEETING_KEY)
+                assert calls["build"] == 1
+                assert calls["narrative"] == 1
+                # A second request, still inside the settle window, refreshes
+                # the data pack again but reuses the narrative already won --
+                # no second LLM call just because data needed a refresh.
+                second = prerace.get_prerace_briefing(MEETING_KEY)
+                assert calls["build"] == 2
+                assert calls["narrative"] == 1
+                assert second["narrative"] == first["narrative"]
+                assert second["data"]["n"] == 2
+        finally:
+            _cleanup()
+
+    def test_pack_built_during_settle_window_gets_one_corrective_rebuild_once_settled(self):
+        # Simulates: the FIRST ever request for this pack landed inside the
+        # settle window (so its cached generated_at is close to date_end),
+        # and nobody asked again until well after both the session ended
+        # AND the pack's own stale generation -- the real Qatar shape.
+        _cleanup()
+        calls = {"build": 0}
+
+        def fake_build(meeting_key, total_laps=None):
+            calls["build"] += 1
+            return {"fake": "pack", "n": calls["build"]}
+
+        sources = self._quali_source(3600)   # session ended a long time ago
+        try:
+            with patch.object(prerace, "build_prerace_data", side_effect=fake_build), \
+                 patch.object(prerace, "generate_structured_narrative", return_value={"ok": True}), \
+                 patch.object(prerace, "_prerace_sources", return_value=sources):
+                prerace.get_prerace_briefing(MEETING_KEY)
+                # Hand-craft the cache as if it had been generated only 10s
+                # after the session ended (i.e. 3590s ago), not just now.
+                path = prerace._prerace_cache_path(MEETING_KEY)
+                import json
+                with open(path) as f:
+                    cached = json.load(f)
+                stale_gen = (datetime.now(timezone.utc)
+                             - timedelta(seconds=3600 - 10))
+                cached["generated_at"] = stale_gen.isoformat()
+                with open(path, "w") as f:
+                    json.dump(cached, f)
+
+                second = prerace.get_prerace_briefing(MEETING_KEY)
+                assert calls["build"] == 2   # one corrective rebuild
+                assert second["data"]["n"] == 2
+                assert second["narrative"] == {"ok": True}   # reused, not regenerated
+
+                # Now that this pack's own generated_at is safely past the
+                # settle window, a further request is a normal cache hit.
+                third = prerace.get_prerace_briefing(MEETING_KEY)
+                assert calls["build"] == 2
+                assert third["data"]["n"] == 2
+        finally:
+            _cleanup()
+
+    def test_pack_built_safely_after_settle_window_is_fully_trusted(self):
+        _cleanup()
+        calls = {"build": 0}
+
+        def fake_build(meeting_key, total_laps=None):
+            calls["build"] += 1
+            return {"fake": "pack"}
+
+        try:
+            with patch.object(prerace, "build_prerace_data", side_effect=fake_build), \
+                 patch.object(prerace, "generate_structured_narrative", return_value={"ok": True}), \
+                 patch.object(prerace, "_prerace_sources", return_value=self._quali_source(3600)):
+                prerace.get_prerace_briefing(MEETING_KEY)
+                prerace.get_prerace_briefing(MEETING_KEY)
+                assert calls["build"] == 1   # unchanged: ordinary cache hit
+        finally:
+            _cleanup()

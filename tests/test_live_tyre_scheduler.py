@@ -5,9 +5,12 @@ calendar is "live" right now. No network, no threads, no asyncio: this is
 the one piece of the scheduler that's deterministic given a fixed clock,
 so it's tested directly rather than through the background loop.
 """
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
+import data.live_tyre_scheduler as scheduler
 from data.live_tyre_scheduler import _live_session_now, STARTUP_GRACE_S
 
 
@@ -67,3 +70,57 @@ class TestLiveSessionNow:
 
     def test_empty_calendar_is_not_live(self):
         assert _live_session_now([]) is None
+
+
+class TestTickPassesRealSessionEndThrough:
+    """Real bug found 2026-11-29: capture_session had no way to tell a
+    Qualifying segment break (Q1/Q2 ending) from the whole session really
+    being over, because it never knew the session's actual scheduled end
+    time. _tick already has that real `date_end` on hand (it's how it
+    decided the session is live in the first place) -- it must pass it
+    through to _run_capture/capture_session, not just the session_key."""
+
+    def teardown_method(self):
+        with scheduler._lock:
+            scheduler._capturing.clear()
+
+    def test_run_capture_called_with_parsed_session_end(self):
+        now = datetime(2026, 11, 1, 13, 0, tzinfo=timezone.utc)
+        end = now + timedelta(minutes=30)
+        sessions = [{"session_key": 42,
+                     "date_start": (now - timedelta(minutes=10)).isoformat(),
+                     "date_end": end.isoformat()}]
+        captured_args = {}
+
+        def fake_thread_start(self):
+            captured_args["args"] = self._args
+
+        with patch("data.live_tyre_scheduler.datetime") as mock_dt, \
+             patch("data.live.get_season_sessions", return_value=sessions), \
+             patch.object(threading.Thread, "start", fake_thread_start):
+            mock_dt.now.return_value = now
+            scheduler._tick()
+
+        assert captured_args["args"][0] == 42
+        session_end_arg = captured_args["args"][1]
+        assert session_end_arg == end
+
+    def test_missing_date_end_passes_none_through(self):
+        now = datetime(2026, 11, 1, 13, 0, tzinfo=timezone.utc)
+        sessions = [{"session_key": 43,
+                     "date_start": (now - timedelta(minutes=10)).isoformat(),
+                     "date_end": (now + timedelta(minutes=30)).isoformat()}]
+        # Simulate a live session dict missing date_end entirely (defensive case).
+        live_session_no_end = {"session_key": 43}
+        captured_args = {}
+
+        def fake_thread_start(self):
+            captured_args["args"] = self._args
+
+        with patch("data.live_tyre_scheduler._live_session_now", return_value=live_session_no_end), \
+             patch("data.live.get_season_sessions", return_value=sessions), \
+             patch.object(threading.Thread, "start", fake_thread_start):
+            scheduler._tick()
+
+        assert captured_args["args"][0] == 43
+        assert captured_args["args"][1] is None
