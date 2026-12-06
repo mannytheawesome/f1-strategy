@@ -4718,6 +4718,144 @@ Full suite 461/461 passing (default run, network-free); 10/11 passing
 under `pytest -m integration` (the one Monza failure pre-existing, per
 above).
 
+### HARD's degradation was being artificially forced below MEDIUM's, inflating its strategy ranking — Abu Dhabi 2026, race eve, 2026-12-05
+User flagged (after checking our pre-race strategy chart against F1's own
+race-morning strategy guide for the Abu Dhabi season finale): "pirelli and
+f1 are saying the soft medium 1 stop is the best strategy... only one
+strategy involves the hard tyre" — but our chart had HARD in 4 of 5 top
+candidates. Dug into the real FP2 lap times by hand (same method as the
+2026-11-29 tyre-inventory investigation): every HARD stint that weekend
+except two was a short push/cooldown pair (alternating fast/slow laps, no
+real wear signal) — but GAS's 10-lap and PIA's 9-lap FP2 stints were
+genuine clean long runs, and independently agreed to within 0.008s/lap
+that HARD wore AS FAST AS MEDIUM that weekend (0.179 and 0.187 s/lap raw,
+vs MEDIUM's own measured ~0.12-0.15). Physically plausible: Abu Dhabi is a
+cool night race, and HARD is known to struggle reaching its operating
+window in low track temps.
+
+Root cause: `engine/predictor.py::build_deg_curves`' deg_rate monotonicity
+guard ("SOFT wears fastest") unconditionally forced any compound reading
+backwards (HARD measuring faster wear than MEDIUM) down to
+`medium.deg_rate * 0.7`, with no allowance for how well-supported the
+"backwards" reading actually was. Here that took a genuine 0.179 raw
+reading down to 0.1057, which the existing circuit-specific FP→race
+shrink (Yas Marina HARD = 0.555, confirmed real and left untouched) then
+shrank again to 0.0587 — a manufactured ~2x durability edge for HARD that
+no real data supported, compounding a correction on top of an already-
+wrong number.
+
+Fixed by gating the override on `len(sessions) < 2` (fewer than 2
+independent contributing stints) instead of firing unconditionally —
+mirrors the exact "need at least 2 independent stints before trusting it"
+bar this same function already applies to the baseline fit a few lines
+above (`fresh_samps`). A single thin stint reading backwards is still
+clamped (the guard's original purpose); two independent stints that agree
+is now trusted as real evidence. Confirmed the fix is correctly scoped: a
+ratio-backfilled compound (one with no genuine long run of its own) can
+never reach this check with a "backwards" reading in the first place,
+since `DEG_RATIO` guarantees SOFT > MEDIUM > HARD by construction — this
+guard only ever matters for a compound with its own fitted curve, exactly
+the Abu Dhabi HARD case.
+
+Result: Abu Dhabi HARD deg_rate moved from 0.0587 → 0.0995 s/lap (SOFT/
+MEDIUM unaffected, both already read in the physically-expected order and
+never triggered the guard). The strategy table correspondingly flipped
+from HARD-heavy to a SOFT-MEDIUM-SOFT 2-stop leading and SOFT/MEDIUM
+1-stops much closer to it — see the unresolved question logged just below
+this entry, found as a direct result of this fix and NOT addressed tonight.
+
+Added `tests/test_deg_rate_ordering.py` (5 tests): thin single-stint
+backwards readings (both HARD-above-MEDIUM and SOFT-below-MEDIUM) still
+get clamped; two-independent-stint backwards readings are now trusted;
+one direct regression using the real GAS/PIA Abu Dhabi shapes. Full suite
+466/466 passing (461 prior + these 5).
+
+### 1-stop SOFT-MEDIUM/MEDIUM-SOFT ranked dead last against F1's own guide — traced to a second real bug, fixed same morning, 2026-12-06
+Found as a direct side effect of the HARD fix just above. First logged as
+an off-season-only item (reproduced below in its original form), but the
+user came back the morning of the race itself and said to implement it
+now, not wait — so this got a real investigation and a real fix before
+the race, not just a flag.
+
+**Original finding (now partially superseded):** the user's real-world
+reference for Abu Dhabi 2026 — 1-stop SOFT-MEDIUM (or MEDIUM-SOFT) is THE
+best strategy, 2-stops are "mainly two softs and a medium in different
+orders" (an alternative, not the clear winner), only one official
+strategy touches HARD at all — didn't match our table, which had a 2-stop
+SOFT-MEDIUM-SOFT winning outright and 1-stop SOFT-MEDIUM/MEDIUM-SOFT dead
+last of 16 legal candidates, 29+ seconds off the pace. Hand-tracing the
+raw DP math (`engine/prerace.py`'s full candidate sweep, captured via
+`sys.settrace` on `build_prerace_data`'s local `all_strategies` before
+the top-5 slice) showed this was arithmetically consistent with the
+engine's own measured SOFT (0.137 s/lap) and MEDIUM (0.119 s/lap) deg
+rates — not a math bug on its face.
+
+**The real bug, found by not stopping there:** SOFT's entire degradation
+sample was a single 8-lap FP2 stint — thinner than HARD's now-trusted
+2-stint sample, and never questioned because 0.137 > MEDIUM's 0.119 is
+the physically-expected direction, so nothing in the pipeline doubts a
+"forwards" single-stint reading the way the HARD fix now doubts a
+backwards one. But pulling every SOFT stint across the full weekend (not
+just whichever one happened to pass the clean-lap filter already) showed
+real ~10-11 lap clean committed long runs for AT LEAST FOURTEEN car/stint
+combinations, most of them completely discarded by the fitter. Root
+cause, confirmed directly against RUS's real FP2 SOFT stint (session
+11430, driver 63): the pit-reconciliation pipeline correctly merges a
+same-physical-tyre stint across a pit-lane in/out (lap 11-31 as one
+span), but that merged span can genuinely contain an early short
+scrub/banker segment (two isolated ~85.8s laps at 12/15, sandwiched
+between pit-lane visits) followed by the real committed run later
+(11 clean laps at 18-28, 89.7-91.2s, real wear). `_stint_deg_samples`
+used to take `ref = min()` over the WHOLE merged span to decide which
+laps count as "clean" — anchoring the ratio filter to the fast banker
+laps makes the genuinely representative long run fail the 2%-of-best
+check entirely, discarding exactly the laps that measure wear. This
+silently killed 13 of 14 real Soft long runs across the field.
+
+Fixed in `engine/predictor.py::_stint_deg_samples` by splitting a stint's
+laps into maximal contiguous lap-number runs (a pit_out lap already
+excluded upstream leaves a natural gap at exactly the prep/committed
+boundary) before computing ref+ratio per run, then using whichever
+qualifying run has the most clean laps. A simple, unfragmented stint is a
+single run already — a no-op for the common case, confirmed by the full
+prior suite passing unchanged.
+
+Result: SOFT's sample went from 1 stint/8 points to 14 stints/139 points
+(confidence MEDIUM* → HIGH*), and its deg_rate dropped from 0.137 to
+0.087 s/lap — SOFT is now measured as MORE durable than MEDIUM (0.119),
+not less. The strategy table flipped to match the real-world reference
+closely: 2-stop SOFT-MEDIUM-SOFT still leads (consistent with "two softs
+and a medium"), but 1-stop SOFT-MEDIUM is now +10.0s and MEDIUM-SOFT
++11.2s — genuine top-tier candidates, not dead last — while pure
+HARD-MEDIUM/MEDIUM-HARD plans dropped to the very bottom (+41/+46s),
+matching "only one strategy involves the hard tyre." Added
+`tests/test_deg_sample_contiguous_run.py` (4 tests, including the exact
+RUS shape as a direct regression). Full suite 470/470 passing (466 prior
++ these 4).
+
+**What's still genuinely open for the off-season**, narrower now than the
+original flag:
+- Whether the quadratic wear-cost consequence of a linear per-lap
+  degradation model is itself systematically overweighting stop count
+  versus how real strategists price it — this is a calendar-wide
+  question, not Abu-Dhabi-specific (today's fix closed the gap here by
+  correcting a specific bad INPUT, not by touching this structural
+  question at all), and the right place to check is probably a backtest
+  sweep (same methodology as `race_deg_shrink`'s own 68-race sweep)
+  comparing this model's stop-count recommendation against real
+  strategist/Pirelli guidance across multiple past races.
+- Whether `_track_position_cost`'s flat per-stop penalty should vary by
+  circuit (Yas Marina is historically an easier-than-average overtaking
+  track post-2021 layout change, which argues for a SMALLER stop penalty
+  here, not a larger one — the opposite direction from what would close
+  this specific gap, worth checking that assumption isn't itself
+  backwards for this circuit).
+- Whether the same contiguous-run fix recovers meaningfully more data for
+  MEDIUM and HARD at OTHER circuits too, not just Abu Dhabi's SOFT — a
+  calendar-wide re-run of the degradation cache would show whether this
+  was a one-circuit anomaly or a systematic under-sampling bug fixed
+  everywhere at once.
+
 ### Docs — where detail is still thin
 - [ ] `engine/predictor.py` internals deserve a dedicated design note (the DP in
       `optimize_strategy`, the position/pace blend math).

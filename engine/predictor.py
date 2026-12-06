@@ -442,13 +442,42 @@ def _stint_deg_samples(laps_raw, stints_raw, weight, session_name,
         laps = by_driver.get(st["driver_number"], {})
         lo, hi = st["lap_start"], (st.get("lap_end") or st["lap_start"])
         # Drop the in-lap: a stint's final lap ends in the pit lane.
-        pts = [(ln, laps[ln]) for ln in range(lo, hi) if ln in laps]
-        if len(pts) < min_laps:
+        all_pts = [(ln, laps[ln]) for ln in range(lo, hi) if ln in laps]
+        if len(all_pts) < min_laps:
             continue
-        # Keep only representative running: cool-down laps, traffic and mistakes
-        # are all one-sided and slow, so measure against the stint's best lap.
-        ref = min(d for _, d in pts)
-        pts = [(ln, d) for ln, d in pts if d <= ref * ratio]
+        # A merged stint (the pit-reconciliation pipeline correctly folds a
+        # same-physical-tyre pit-lane in/out back together, see data/live.py)
+        # can contain an early short scrub/banker segment -- one or two ultra-
+        # fast out-lap-sim laps, sandwiched between pit_out laps already
+        # excluded above -- followed by the genuine committed long run. Confirmed
+        # directly against real Abu Dhabi 2026 FP2 data: RUS's merged SOFT
+        # stint (lap 11-31) had two such isolated ~85.8s banker laps around
+        # laps 12/15, then an 11-lap genuinely clean 89.7-91.2s committed run
+        # at 18-28. Taking ref = min() over the WHOLE span (as this used to)
+        # anchors the ratio filter to the banker laps' pace, which the real
+        # long run is too slow to pass -- throwing out the one segment that
+        # actually measures wear. Laps already missing from `laps` (pit_out,
+        # or genuinely absent) leave a gap in the lap-number sequence, which
+        # is exactly the boundary between "prep" and "committed" running, so
+        # splitting on those gaps and taking the longest resulting run
+        # isolates the real long run without needing to know anything about
+        # WHY the earlier laps were faster. A simple, unfragmented stint is a
+        # single run already, so this is a no-op for the common case.
+        runs: list[list[tuple]] = []
+        for ln, d in all_pts:
+            if runs and ln == runs[-1][-1][0] + 1:
+                runs[-1].append((ln, d))
+            else:
+                runs.append([(ln, d)])
+        best_pts: list[tuple] = []
+        for run in runs:
+            if len(run) < min_laps:
+                continue
+            ref = min(d for _, d in run)
+            filtered = [(ln, d) for ln, d in run if d <= ref * ratio]
+            if len(filtered) >= min_laps and len(filtered) > len(best_pts):
+                best_pts = filtered
+        pts = best_pts
         if len(pts) < min_laps:
             continue
 
@@ -641,14 +670,36 @@ def build_deg_curves(
         if capped != cur.deg_rate:
             curves[c] = DegCurve(c, capped, cur.baseline, cur.data_points,
                                  cur.confidence.rstrip("*") + "*", cur.sessions)
+    # A single stint can read backwards by pure noise or an un-representative
+    # driver/fuel programme -- but TWO INDEPENDENT stints that agree are real
+    # evidence, not noise, and forcing them back onto the usual ordering
+    # throws that evidence away. `len(sessions)` is one entry per
+    # contributing stint (see _stint_deg_samples), so this mirrors the exact
+    # "at least 2 independent stints before trusting it" bar build_deg_curves
+    # already applies to the baseline fit a few lines above (fresh_samps).
+    # Confirmed directly against Abu Dhabi 2026 FP2 (see CLAUDE.md): two
+    # independent clean long runs (GAS 10 laps, PIA 9 laps) agreed to within
+    # 0.008s/lap that HARD wore AS FAST AS Medium that weekend (plausible on
+    # a cool night race -- Hard can struggle to reach its operating window)
+    # -- blanket-forcing it to med.deg_rate*0.7 manufactured a false 2x
+    # durability edge for HARD that no real data supported, and that F1's
+    # own race-morning strategy guide's near-total absence of HARD
+    # strategies confirmed was wrong. A compound backfilled from another
+    # one's ratio (see measured_dry above) can never reach here with a
+    # "backwards" reading in the first place -- DEG_RATIO guarantees
+    # SOFT > MEDIUM > HARD by construction -- so this only ever matters for
+    # a compound with its own genuine fitted curve.
+    MIN_INDEPENDENT_STINTS = 2
     med = curves.get("MEDIUM")
     sft = curves.get("SOFT")
     hrd = curves.get("HARD")
-    if med and sft and sft.deg_rate < med.deg_rate:
+    if (med and sft and sft.deg_rate < med.deg_rate
+            and len(sft.sessions) < MIN_INDEPENDENT_STINTS):
         curves["SOFT"] = DegCurve("SOFT", med.deg_rate * 1.3, sft.baseline,
                                   sft.data_points,
                                   sft.confidence.rstrip("*") + "*", sft.sessions)
-    if med and hrd and hrd.deg_rate > med.deg_rate:
+    if (med and hrd and hrd.deg_rate > med.deg_rate
+            and len(hrd.sessions) < MIN_INDEPENDENT_STINTS):
         curves["HARD"] = DegCurve("HARD", med.deg_rate * 0.7, hrd.baseline,
                                   hrd.data_points,
                                   hrd.confidence.rstrip("*") + "*", hrd.sessions)
