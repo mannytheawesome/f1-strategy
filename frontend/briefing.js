@@ -403,7 +403,7 @@
       <div class="meta-row">
         <span>${s.country_name} · ${s.circuit}</span><span>${(s.date_start || '').slice(0, 10)}</span>
         <span>${s.total_laps} laps</span><span>${weather}</span>
-        <span>pit loss ${d.pit_loss}s</span><span>SC: ${st.sc_count}${st.vsc_count ? ' · VSC: ' + st.vsc_count : ''}</span>
+        <span>pit loss ${d.pit_loss}s${d.pit_loss_n ? ` (n=${d.pit_loss_n} real stops)` : ''}</span><span>SC: ${st.sc_count}${st.vsc_count ? ' · VSC: ' + st.vsc_count : ''}</span>
       </div>
       ${n && n.lede ? `<p class="lede">${escapeHTML(n.lede)}</p>` : ''}
       ${n ? '' : '<div class="notice">Narrative unavailable (no API key configured) — showing data-only briefing.</div>'}
@@ -878,7 +878,7 @@
         <span>race: ${(m.race_date || 'TBC').slice(0, 10)}</span>
         <span>${m.total_laps_assumed} laps assumed</span>
         <span>SC probability ${(d.sc_probability * 100).toFixed(0)}%</span>
-        <span>pit loss ${d.pit_loss}s (${d.pit_loss_source === 'sprint_measured' ? 'measured in sprint' : d.pit_loss_source === 'circuit_measured' ? 'circuit average' : 'default'})</span>
+        <span>pit loss ${d.pit_loss}s (${d.pit_loss_source === 'sprint_measured' ? 'measured in sprint' : d.pit_loss_source === 'circuit_measured' ? 'circuit average' : 'default'}${d.pit_loss_n ? `, n=${d.pit_loss_n}` : ''})</span>
       </div>
       <div class="meta-row"><span>built from: ${d.sources.map(s => s.name).join(' · ')}</span></div>
       ${n ? '' : '<div class="notice">Narrative unavailable (no API key configured) — showing data-only briefing.</div>'}
@@ -1177,7 +1177,7 @@
         <div class="meta-row"><span>expected finish keeping the grid slot vs a pit-lane start · cost = positions surrendered for a reversible, bounded-downside bet</span></div>
         <table class="results"><tr><th>CAR</th><th>KEEP GRID</th><th>PIT-LANE START</th><th>COST</th></tr>${cardRows}</table>
         <div class="meta-row" style="margin-top:8px"><span>projected movers — gaining: ${g || '—'} · losing: ${l || '—'}</span></div>
-        ${ov ? `<div class="meta-row" style="margin-top:6px"><span>overtaking here: ~${ov.pass_threshold_s_per_lap}s/lap of race pace needed to clear a car (${ov.difficulty}) — recovering places is ${ov.difficulty === 'hard' ? 'expensive' : 'workable'}</span></div>` : ''}
+        ${ov ? `<div class="meta-row" style="margin-top:6px"><span>overtaking here: ~${ov.pass_threshold_s_per_lap}s/lap of race pace needed to clear a car (${ov.difficulty}${ov.pass_threshold_n ? `, n=${ov.pass_threshold_n}` : ''}) — recovering places is ${ov.difficulty === 'hard' ? 'expensive' : 'workable'}</span></div>` : ''}
         ${dr.sc_refund ? `<div class="meta-row" style="margin-top:6px"><span>early-SC refund: ~${(dr.sc_refund.p_sc_in_window * 100).toFixed(0)}% chance of a Safety Car in the first ${dr.sc_refund.early_window_laps} laps, worth ~${dr.sc_refund.full_refund_s}s off a pit-lane start if it falls</span></div>` : ''}
         ${d.weather_outlook && d.weather_outlook.rain_risk !== 'low' ? `<div class="meta-row" style="margin-top:6px"><span>⛅ rain risk ${d.weather_outlook.rain_risk.toUpperCase()} — ${d.weather_outlook.implication}</span></div>` : ''}
         ${d.recovery_prior ? `<div class="meta-row" style="margin-top:6px"><span>history: cars starting P${d.recovery_prior.back_grid_threshold}+ here finished ~P${d.recovery_prior.avg_finish_from_back} on average (${d.recovery_prior.sample_size} cars, ${(d.recovery_prior.races_sampled || []).join('/')}) · best recovery ${d.recovery_prior.best_recovery.acronym} ${d.recovery_prior.best_recovery.year} P${d.recovery_prior.best_recovery.grid}→P${d.recovery_prior.best_recovery.finish}</span></div>` : ''}`;
@@ -1501,6 +1501,10 @@
   let _rtState = null;
   let _rtTooltip = null;
 
+  // Same hover pattern, for the median-lap pace-reference chart.
+  let _mlrState = null;
+  let _mlrTooltip = null;
+
   async function loadRaceCharts(sessionKey) {
     const body = document.getElementById('race-charts-body');
     if (!body) return;
@@ -1511,8 +1515,12 @@
       body.innerHTML =
         chartBlock('Gap to the leader — the race trace',
                    'reconstructed from public lap times · coloured dots = tyre change · hover for exact gaps', raceTraceSVG(rc.race_trace)) +
+        (rc.median_lap_reference ? chartBlock(
+          `Pace vs ${rc.median_lap_reference.reference.acronym}'s median lap`,
+          `every lap plotted against ${rc.median_lap_reference.reference.acronym}'s own ${rc.median_lap_reference.reference.median_lap_s.toFixed(1)}s median clean lap (n=${rc.median_lap_reference.reference.n_clean_laps}) · above the line = faster that lap · hover for exact deltas`,
+          medianLapReferenceSVG(rc.median_lap_reference)) : '') +
         chartBlock('The rejoin trap — cars you drop behind if you box on lap L',
-                   `a stop costs ~${rc.rejoin_map.pit_loss}s; the peak marks the DRS-train lap`,
+                   `a stop costs ~${rc.rejoin_map.pit_loss}s${rc.rejoin_map.pit_loss_n ? ` (n=${rc.rejoin_map.pit_loss_n} real stops)` : ''}; the peak marks the DRS-train lap`,
                    (rc.rejoin_map.verdict ? `<p class="verdict-intro">${escapeHTML(rc.rejoin_map.verdict)}</p>` : '') + rejoinSVG(rc.rejoin_map)) +
         chartBlock(rc.lapping_tax.measured ? 'The leader’s lapping tax' : 'The leader’s lapping tax (estimated)',
                    rc.lapping_tax.measured
@@ -1520,8 +1528,12 @@
                      : 'cumulative time bled clearing backmarkers — a traffic-density proxy, not a measured delta',
                    lappingTaxSVG(rc.lapping_tax)) +
         chartBlock('The decision on one page',
-                   'measured degradation, the pit window, and the rules', decisionPageHTML(rc.decision_page));
+                   'measured degradation, the pit window, and the rules', decisionPageHTML(rc.decision_page)) +
+        (rc.overtakes ? chartBlock('Key passes, classified',
+                   `${rc.overtakes.events.length} clean on-track passes this race, each sorted by the mechanism that most plausibly decided it · pace-gap threshold here: ${rc.overtakes.pass_threshold_s_per_lap}s/lap${rc.overtakes.pass_threshold_n ? ` (n=${rc.overtakes.pass_threshold_n})` : ''}`,
+                   overtakesHTML(rc.overtakes)) : '');
       wireRaceTrace();   // attach the hover crosshair + gap tooltip
+      wireMedianLapReference();   // same, for the pace-reference chart
     } catch (e) {
       body.innerHTML = `<span class="notice">Race charts unavailable: ${e.message}</span>`;
     }
@@ -1672,6 +1684,138 @@
     hit.addEventListener('touchend', hide);
   }
 
+  // Buscombe's single most load-bearing visual: every driver's raw lap time
+  // against one reference driver's own median clean lap. Modelled closely on
+  // raceTraceSVG/wireRaceTrace (same data shape, same hover pattern) — the
+  // one real difference is the y-axis sign: here a HIGHER delta (faster than
+  // the reference that lap) is drawn ABOVE the zero line, not below.
+  function medianLapReferenceSVG(mlr) {
+    const drivers = (mlr.drivers || []).filter(d => d.points && d.points.length > 1);
+    if (drivers.length < 2) return '<span class="notice">no pace-reference data</span>';
+    const W = 640, H = 340, padL = 40, padR = 48, padT = 16, padB = 26;
+    const total = mlr.total_laps;
+    let maxAbs = 1;
+    drivers.forEach(d => d.points.forEach(p => { if (Math.abs(p.delta) > maxAbs) maxAbs = Math.abs(p.delta); }));
+    const X = l => padL + (l - 1) / Math.max(1, total - 1) * (W - padL - padR);
+    const Y = v => padT + (maxAbs - v) / (2 * maxAbs) * (H - padT - padB);   // faster (higher delta) at top
+    const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + X(p.lap).toFixed(1) + ' ' + Y(p.delta).toFixed(1)).join(' ');
+    const colOf = d => d.is_reference ? '#ffd700' : (d.team_colour ? ('#' + d.team_colour) : '#8a8a8a');
+
+    let gx = '';
+    for (let l = 10; l <= total; l += 10)
+      gx += `<line x1="${X(l)}" y1="${padT}" x2="${X(l)}" y2="${H - padB}" stroke="#242424"/><text x="${X(l)}" y="${H - padB + 12}" fill="#666" font-size="9" text-anchor="middle">${l}</text>`;
+
+    const seen = {};
+    const lines = drivers.map(d => {
+      const c = colOf(d);
+      const dash = !d.is_reference && (seen[c] = (seen[c] || 0) + 1) > 1 ? ' stroke-dasharray="5 3"' : '';
+      const lw = d.is_reference ? 2.2 : 1.1;
+      const stops = d.points.filter((p, j) => j > 0 && p.compound !== d.points[j - 1].compound)
+        .map(p => `<circle cx="${X(p.lap).toFixed(1)}" cy="${Y(p.delta).toFixed(1)}" r="2.4" fill="${CHART_COMP[p.compound] || '#888'}" stroke="#111" stroke-width="0.5"/>`).join('');
+      return `<path d="${path(d.points)}" fill="none" stroke="${c}" stroke-width="${lw}"${dash} opacity="${d.is_reference ? 0.95 : 0.6}"/>${stops}`;
+    }).join('');
+
+    const labels = drivers.map(d => ({ acr: d.acronym, c: colOf(d), y: Y(d.points[d.points.length - 1].delta) }))
+      .sort((a, b) => a.y - b.y);
+    const MINH = 10;
+    for (let i = 1; i < labels.length; i++)
+      if (labels[i].y - labels[i - 1].y < MINH) labels[i].y = labels[i - 1].y + MINH;
+    const labelSVG = labels.map(l =>
+      `<text x="${(W - padR + 3).toFixed(1)}" y="${(Math.min(l.y, H - 4) + 3).toFixed(1)}" fill="${l.c}" font-size="8.5">${l.acr}</text>`).join('');
+
+    const zeroY = Y(0);
+    _mlrState = { drivers, total, maxAbs, W, H, padL, padR, padT, padB };
+
+    return `<svg id="median-lap-ref-svg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+      ${gx}
+      <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${zeroY.toFixed(1)}" stroke="#555" stroke-dasharray="3 3"/>
+      <text x="${padL + 2}" y="${(zeroY - 4).toFixed(1)}" fill="#777" font-size="8.5">${mlr.reference.acronym}'s median pace</text>
+      <text x="4" y="${padT + 8}" fill="#666" font-size="9">faster ↑</text>
+      <text x="4" y="${H - padB}" fill="#666" font-size="9">slower ↓</text>
+      ${lines}${labelSVG}
+      <line id="mlr-crosshair" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#aaa" stroke-dasharray="3 3" visibility="hidden"/>
+      <g id="mlr-hoverdots"></g>
+      <rect id="mlr-hit" x="${padL}" y="${padT}" width="${(W - padL - padR).toFixed(1)}" height="${(H - padT - padB).toFixed(1)}" fill="transparent" style="cursor:crosshair"/>
+    </svg>`;
+  }
+
+  function wireMedianLapReference() {
+    const svg = document.getElementById('median-lap-ref-svg');
+    if (!svg || !_mlrState) return;
+    const st = _mlrState;
+    const hit = svg.querySelector('#mlr-hit');
+    const cross = svg.querySelector('#mlr-crosshair');
+    const dots = svg.querySelector('#mlr-hoverdots');
+    if (!hit || !cross || !dots) return;
+
+    const X = l => st.padL + (l - 1) / Math.max(1, st.total - 1) * (st.W - st.padL - st.padR);
+    const Y = v => st.padT + (st.maxAbs - v) / (2 * st.maxAbs) * (st.H - st.padT - st.padB);
+    const colOf = d => d.is_reference ? '#ffd700' : (d.team_colour ? ('#' + d.team_colour) : '#8a8a8a');
+
+    const lookups = st.drivers.map(d => {
+      const map = {};
+      d.points.forEach(p => { map[p.lap] = p.delta; });
+      return { acr: d.acronym, colour: colOf(d), map, laps: d.points.map(p => p.lap) };
+    });
+
+    if (!_mlrTooltip) {
+      _mlrTooltip = document.createElement('div');
+      _mlrTooltip.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;display:none;'
+        + 'background:#0b0b0b;border:1px solid #333;border-radius:4px;padding:6px 8px;'
+        + 'font:11px/1.35 "Courier New",monospace;color:#ddd;box-shadow:0 4px 14px rgba(0,0,0,0.5)';
+      document.body.appendChild(_mlrTooltip);
+    }
+
+    function show(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = (clientX - rect.left) * (st.W / rect.width);
+      let lap = Math.round((svgX - st.padL) / Math.max(1, st.W - st.padL - st.padR) * (st.total - 1)) + 1;
+      lap = Math.max(1, Math.min(st.total, lap));
+      const cx = X(lap);
+      cross.setAttribute('x1', cx.toFixed(1));
+      cross.setAttribute('x2', cx.toFixed(1));
+      cross.setAttribute('visibility', 'visible');
+
+      const rows = [];
+      let dotSVG = '';
+      lookups.forEach(lu => {
+        const delta = lu.map[lap];
+        if (delta === undefined) return;   // this driver has no clean lap here
+        rows.push({ acr: lu.acr, colour: lu.colour, delta });
+        dotSVG += `<circle cx="${cx.toFixed(1)}" cy="${Y(delta).toFixed(1)}" r="2.6" fill="${lu.colour}" stroke="#000" stroke-width="0.5"/>`;
+      });
+      dots.innerHTML = dotSVG;
+      rows.sort((a, b) => b.delta - a.delta);
+
+      const body = rows.map(r =>
+        `<div style="display:flex;justify-content:space-between;gap:12px">`
+        + `<span style="color:${r.colour}">${r.acr}</span>`
+        + `<span>${r.delta >= 0 ? '+' : ''}${r.delta.toFixed(2)}s</span></div>`).join('');
+      _mlrTooltip.innerHTML = `<div style="color:#888;margin-bottom:3px">LAP ${lap}</div>${body}`;
+      _mlrTooltip.style.display = 'block';
+
+      const tw = _mlrTooltip.offsetWidth, th = _mlrTooltip.offsetHeight;
+      let left = clientX + 14;
+      if (left + tw > window.innerWidth - 8) left = clientX - tw - 14;
+      let top = Math.max(8, Math.min(window.innerHeight - th - 8, clientY - th / 2));
+      _mlrTooltip.style.left = left + 'px';
+      _mlrTooltip.style.top = top + 'px';
+    }
+
+    function hide() {
+      cross.setAttribute('visibility', 'hidden');
+      dots.innerHTML = '';
+      if (_mlrTooltip) _mlrTooltip.style.display = 'none';
+    }
+
+    hit.addEventListener('mousemove', e => show(e.clientX, e.clientY));
+    hit.addEventListener('mouseleave', hide);
+    hit.addEventListener('touchstart', e => { if (e.touches[0]) { show(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+    hit.addEventListener('touchmove', e => { if (e.touches[0]) { show(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
+    hit.addEventListener('touchend', hide);
+  }
+
   // #4a — how many cars the leader rejoins behind if they box on lap L
   function rejoinSVG(rj) {
     const pts = rj.points || [];
@@ -1736,9 +1880,31 @@
     const rules = (dp.rules || []).map(r => `<li>${r}</li>`).join('');
     return `<div style="display:flex;flex-direction:column;gap:6px">
       <div>${bars}</div>
-      <div class="meta-row"><span>${windowTxt}</span><span>pit loss ${dp.pit_loss}s</span></div>
+      <div class="meta-row"><span>${windowTxt}</span><span>pit loss ${dp.pit_loss}s${dp.pit_loss_n ? ` (n=${dp.pit_loss_n})` : ''}</span></div>
       <ul style="margin:4px 0 0 16px;color:#bbb;font-size:12px">${rules}</ul>
     </div>`;
+  }
+
+  const OVERTAKE_MECH_LABEL = { drs_power: 'DRS / power', pace_gap: 'Pace gap',
+                               restart: 'Restart', tyre_age_offset: 'Tyre-age offset' };
+  const OVERTAKE_MECH_COLOR = { drs_power: '#2f6fed', pace_gap: '#e8002d',
+                                restart: '#ffd700', tyre_age_offset: '#43b02a' };
+
+  function overtakesHTML(ov) {
+    const counts = ov.counts || {};
+    const badges = Object.keys(OVERTAKE_MECH_LABEL).map(k =>
+      `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:14px">
+        <span style="width:9px;height:9px;border-radius:2px;background:${OVERTAKE_MECH_COLOR[k]};display:inline-block"></span>
+        <b>${counts[k] || 0}</b> <span style="color:#999">${OVERTAKE_MECH_LABEL[k]}</span></span>`).join('');
+    const rows = (ov.events || []).map(e => `
+      <tr><td>L${e.lap}</td>
+        <td><b>${e.winner_acronym}</b> passed ${e.loser_acronym}</td>
+        <td style="color:${OVERTAKE_MECH_COLOR[e.mechanism] || '#999'}">${OVERTAKE_MECH_LABEL[e.mechanism] || e.mechanism}</td>
+        <td>${e.pace_delta_s >= 0 ? '+' : ''}${e.pace_delta_s.toFixed(2)}s/lap</td>
+        <td>${e.age_gap_laps != null ? e.age_gap_laps + ' laps' : '—'}</td></tr>`).join('');
+    return `<div class="meta-row" style="margin-bottom:8px">${badges}</div>
+      ${rows ? `<table class="results"><tr><th>LAP</th><th>PASS</th><th>MECHANISM</th><th>PACE Δ</th><th>TYRE AGE Δ</th></tr>${rows}</table>`
+            : '<span class="notice">No clean on-track passes detected.</span>'}`;
   }
 
   function whatifOrderTable(trace) {

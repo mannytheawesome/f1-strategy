@@ -10,7 +10,8 @@ stopping. Fixed by wiring pit_loss_for(circuit) into the non-sprint
 fallback branch in engine/prerace.py.
 """
 import engine.prerace as prerace
-from engine.pit_loss import CIRCUIT_PIT_LOSS, DEFAULT_PIT_LOSS, pit_loss_for
+from engine.pit_loss import (CIRCUIT_PIT_LOSS, CIRCUIT_PIT_LOSS_N, DEFAULT_PIT_LOSS,
+                             DEFAULT_PIT_LOSS_N, pit_loss_for, pit_loss_n_for)
 
 
 class TestPitLossFor:
@@ -36,6 +37,24 @@ class TestPitLossFor:
         values = CIRCUIT_PIT_LOSS.values()
         assert min(values) == 16.8
         assert max(values) == 28.3
+
+
+class TestPitLossSampleSize:
+    def test_known_circuit_returns_its_real_sample_size(self):
+        assert pit_loss_n_for("monaco") == 102
+
+    def test_alias_matches_canonical_name(self):
+        assert pit_loss_n_for("monaco") == pit_loss_n_for("monte carlo")
+
+    def test_unknown_circuit_falls_back_to_the_whole_cache_count(self):
+        assert pit_loss_n_for("some-future-circuit-not-in-table") == DEFAULT_PIT_LOSS_N
+
+    def test_every_measured_circuit_has_a_sample_size(self):
+        # CIRCUIT_PIT_LOSS_N must stay in lockstep with CIRCUIT_PIT_LOSS --
+        # a circuit with a measured loss but no matching n would silently
+        # fall back to the whole-cache count, understating how specific
+        # the figure actually is.
+        assert set(CIRCUIT_PIT_LOSS_N) == set(CIRCUIT_PIT_LOSS)
 
 
 class TestPitLossWiredIntoPrerace:

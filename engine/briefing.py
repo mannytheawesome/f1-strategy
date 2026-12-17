@@ -17,8 +17,8 @@ from datetime import datetime, timezone
 
 from data.live import (
     get_session, get_laps, get_stints, get_drivers, build_state,
-    get_sc_laps_from_race_control, get_avg_pit_loss, get_weather_summary,
-    get_quali_times, get_yellow_laps, _get, HIST_TTL_FINAL,
+    get_sc_laps_from_race_control, get_avg_pit_loss_with_n,
+    get_weather_summary, get_quali_times, get_yellow_laps, _get, HIST_TTL_FINAL,
 )
 from engine.predictor import (
     build_deg_curves, build_pace_model, detect_sc, curves_to_dict, SCEvent,
@@ -27,7 +27,14 @@ from engine.predictor import (
 
 # Bumped whenever the data-pack shape changes; cached briefings with an older
 # version are rebuilt (and their narrative regenerated) on next request.
-PACK_VERSION = 18  # 18: stops_graded gains `explain`; prerace_scorecard gains
+PACK_VERSION = 20  # 20: NARRATIVE_SYSTEM rewritten to require a condition->
+                   # cost->rule chain and explicit uncertainty callouts
+                   # (editorial-redesign phase E, 2026-12-17) -- no pack
+                   # shape change, bumped purely to force cached narratives
+                   # written under the old prompt to regenerate
+                   # 19: pit_loss_n/pit_loss_source sample-size callout
+                   # (editorial-redesign phase D, 2026-12-17)
+                   # 18: stops_graded gains `explain`; prerace_scorecard gains
                    # baseline_mae/vs_baseline (editorial-redesign phase A)
 
 BRIEFING_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -61,6 +68,18 @@ vs the field median (negative = faster).
 - British-motorsport register, present tense for analysis, past tense for events.
 - No bullet-point dumps, but also no sprawl: every field has a hard word budget, stated \
 per field below. Short, punchy sentences — this is a caption, not an essay.
+- CONDITION → COST → RULE: never write a bare verdict. State the real condition, the \
+number it costs (seconds, positions, probability), and the rule that follows from it — \
+not "the pit loss here is big" but "pit loss here is 25.2s against a field where deg is \
+flat, so a marginal extra stop has real ground to make back." A claim with no number \
+and no mechanism behind it doesn't belong in this briefing, however true it sounds.
+- UNCERTAINTY: when the pack itself marks a number's confidence or sample size — \
+deg_curves.*.confidence/data_points (HIGH/MEDIUM/LOW; a trailing * means the rate was \
+backfilled from another compound's measurement, not fit directly), prerace_scorecard's \
+baseline_mae/vs_baseline, pit_loss_source/pit_loss_n — say so plainly rather than \
+stating the number as settled fact. A LOW-confidence or thin-sample figure gets a \
+visible hedge ("thin sample", "a direction more than a number"); never give it the same \
+flat certainty as a HIGH-confidence, well-sampled one.
 - beats: 4-7 discrete moments, each pinned to ONE driver and ONE concrete number \
 (a stop's gain_s, a pace_delta, a grid-to-finish position swing). Rank the most \
 decisive moment first. Don't repeat the same driver's same moment across two beats. \
@@ -637,7 +656,7 @@ def build_briefing_data(session_key: int) -> dict:
     }
 
     acronyms = {r["driver_number"]: r["acronym"] for r in results}
-    pit_loss = get_avg_pit_loss(session_key, HIST_TTL_FINAL)
+    pit_loss, pit_loss_n, pit_loss_source = get_avg_pit_loss_with_n(session_key, HIST_TTL_FINAL)
 
     # Tyre sets each driver still had at race start (for the what-if editor)
     try:
@@ -689,6 +708,8 @@ def build_briefing_data(session_key: int) -> dict:
         "weather":     get_weather_summary(session_key, HIST_TTL_FINAL),
         "prerace_scorecard": _prerace_scorecard(meeting_key, results),
         "pit_loss":    pit_loss,
+        "pit_loss_n":  pit_loss_n,
+        "pit_loss_source": pit_loss_source,
         "sc_events":   [{"start_lap": e.start_lap, "end_lap": e.end_lap, "type": e.type}
                         for e in sc_events],
         "sc_source":   sc_source,

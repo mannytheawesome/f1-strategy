@@ -975,24 +975,36 @@ def get_yellow_laps(session_key: int, ttl: float = HIST_TTL) -> set[int]:
     return laps
 
 
-def get_avg_pit_loss(session_key: int, ttl: float = HIST_TTL) -> float:
-    """
-    Compute the actual average pit stop time for this session from measured data.
-    Falls back to 22.0s (our constant) if no pit data available.
-    """
+def get_avg_pit_loss_with_n(session_key: int, ttl: float = HIST_TTL) -> tuple[float, int, str]:
+    """Like get_avg_pit_loss, but also reports the real stop count behind the
+    number and which source it came from -- "this_race_measured" (a genuine
+    average of this session's own clean stops) or "circuit_measured" (no
+    stops yet this session, fell back to the historical per-circuit table,
+    see engine.pit_loss). Lets the UI show "measured from n=X real stops"
+    instead of a bare number -- editorial-redesign phase D, 2026-12-17."""
     pits = get_pit_data(session_key, ttl)
     durations = [p["pit_duration"] for p in pits
                  if p.get("pit_duration") and 15 < p["pit_duration"] < 35]
     if not durations:
         # No measured stops — fall back to this circuit's measured pit loss
         # rather than a blind 22.0s (the real range is 16.8s-28.3s).
-        from engine.pit_loss import pit_loss_for
+        from engine.pit_loss import pit_loss_for, pit_loss_n_for
         try:
             circuit = get_session(session_key).get("circuit_short_name", "")
         except Exception:
             circuit = ""
-        return pit_loss_for(circuit)
-    return round(sum(durations) / len(durations), 1)
+        return pit_loss_for(circuit), pit_loss_n_for(circuit), "circuit_measured"
+    return (round(sum(durations) / len(durations), 1), len(durations),
+           "this_race_measured")
+
+
+def get_avg_pit_loss(session_key: int, ttl: float = HIST_TTL) -> float:
+    """
+    Compute the actual average pit stop time for this session from measured data.
+    Falls back to 22.0s (our constant) if no pit data available.
+    """
+    loss, _, _ = get_avg_pit_loss_with_n(session_key, ttl)
+    return loss
 
 
 def get_lap_timestamps(laps_raw: list[dict]) -> dict[int, str]:

@@ -166,6 +166,35 @@ class TestAggregate:
         assert agg["by_circuit"] == {}
         assert agg["default"] == 1.1   # hardcoded final fallback, no crash
 
+    def test_circuit_with_a_clean_crossing_also_gets_its_own_sample_count(self):
+        # editorial-redesign phase D (2026-12-17): by_circuit_n must stay in
+        # lockstep with by_circuit -- a UI callout reading this needs the
+        # real count behind the SAME circuit's threshold, not a pooled one.
+        races_cache = {
+            "1": {"circuit": "Monza",
+                 "samples": [(0.0, False)] * calib.MIN_BUCKET_SAMPLES
+                          + [(0.5, True)] * calib.MIN_BUCKET_SAMPLES},
+        }
+        agg = calib.aggregate(races_cache)
+        assert agg["by_circuit_n"]["monza"] == 2 * calib.MIN_BUCKET_SAMPLES
+
+    def test_circuit_with_no_crossing_has_no_sample_count_either(self):
+        races_cache = {
+            "1": {"circuit": "Imola", "samples": [(1.0, True)] * calib.MIN_BUCKET_SAMPLES},
+        }
+        agg = calib.aggregate(races_cache)
+        assert "imola" not in agg["by_circuit_n"]
+
+    def test_by_circuit_and_by_circuit_n_always_have_the_same_keys(self):
+        races_cache = {
+            "1": {"circuit": "Monza",
+                 "samples": [(0.0, False)] * calib.MIN_BUCKET_SAMPLES
+                          + [(0.5, True)] * calib.MIN_BUCKET_SAMPLES},
+            "2": {"circuit": "Imola", "samples": [(1.0, True)] * calib.MIN_BUCKET_SAMPLES},
+        }
+        agg = calib.aggregate(races_cache)
+        assert set(agg["by_circuit"]) == set(agg["by_circuit_n"])
+
 
 class TestRunIncrementalCalibration:
     def test_only_newly_completed_races_are_evaluated(self, monkeypatch):

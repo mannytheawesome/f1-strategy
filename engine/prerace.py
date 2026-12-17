@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 
 from data.live import (
     get_session, get_laps, get_stints, get_raw_stints, get_drivers, build_state,
-    get_weather_summary, get_avg_pit_loss, get_starting_grid,
+    get_weather_summary, get_avg_pit_loss, get_avg_pit_loss_with_n, get_starting_grid,
     _get, _cached_get, HIST_TTL,
 )
 from engine.predictor import (
@@ -27,10 +27,10 @@ from engine.predictor import (
     DRY, SC_PIT_FACTOR, _lap_t, _cliff_life, MIN_STINT, _stint_time,
     FP_WEIGHTS, _weighted_median, STOP_RISK, _hardness, PitPlan,
 )
-from engine.pit_loss import pit_loss_for
+from engine.pit_loss import pit_loss_for, pit_loss_n_for
 from engine.undercut_shift import undercut_shift_for
 from engine.restart_delta import restart_delta_for
-from engine.overtake_delta import pass_threshold_for
+from engine.overtake_delta import pass_threshold_for, pass_threshold_n_for
 
 # Clean-lap filter for _long_run_pace (below): keep only laps within this
 # ratio of a stint's own best lap, same idea as predictor.DEG_LONGRUN but
@@ -54,7 +54,14 @@ LIVE_MARGIN_S = 10.0
 # stop-count data rather than fit to hit an exact number for one circuit.
 POSITION_RISK_SCALE = 0.6
 
-PACK_VERSION = 50   # 50: championship block now computes
+PACK_VERSION = 52   # 52: PRERACE_SYSTEM rewritten to require a condition->
+                    # cost->rule chain and explicit uncertainty callouts
+                    # (editorial-redesign phase E, 2026-12-17) -- no pack
+                    # shape change, bumped purely to force cached
+                    # narratives written under the old prompt to regenerate
+                    # 51: pit_loss_n (sample-size callout, editorial-redesign
+                    # phase D, 2026-12-17)
+                    # 50: championship block now computes
                     # max_points_remaining (engine/standings.py) and flags
                     # title_clinched/clinched_by/mathematically_eliminated
                     # instead of leaving the reader to do that arithmetic
@@ -173,7 +180,22 @@ this: the softer tyre wins a final stint of N laps while its deg excess over the
 harder tyre stays under 2 x offset / N, where offset is the harder tyre's fresh-pace \
 deficit in s/lap.
 - British-motorsport register. Forward-looking present tense. Punchy, no filler, \
-no bullet-point dumps — flowing analytical prose."""
+no bullet-point dumps — flowing analytical prose.
+- CONDITION → COST → RULE: never write a bare verdict. State the real condition, the \
+number it costs (seconds, positions, probability), and the rule that follows from it — \
+not "the pace order looks strong" but "FP long-run pace puts X 0.3s/lap clear of the \
+field median, enough to cover an extra lap of tyre wear before the undercut threatens." \
+A claim with no number and no mechanism behind it doesn't belong in this briefing, \
+however true it sounds.
+- UNCERTAINTY: when the pack itself marks a number's confidence or sample size — \
+deg_curves.*.confidence/data_points (HIGH/MEDIUM/LOW; a trailing * means the rate was \
+backfilled from another compound's measurement, not fit directly), long_run_pace rows' \
+low_confidence/race_pace_only flags, pit_loss_source/pit_loss_n, \
+overtaking.pass_threshold_n, recovery_prior.sample_size, pace_data_incomplete, \
+resurfacing_caveat, weather_outlook.strategy_caveat — say so plainly rather than stating \
+the number as settled fact. A LOW-confidence, thin-sample, or caveated figure gets a \
+visible hedge ("thin sample", "a direction more than a number"); never give it the same \
+flat certainty as a HIGH-confidence, well-sampled one."""
 
 PRERACE_SCHEMA = {
     "type": "object",
@@ -183,7 +205,7 @@ PRERACE_SCHEMA = {
         "the_trade":  {"type": "string", "description": "180-280 words: the compound trade — walk the reader through the formula verdict using the measured deg rates and offsets, and state which stint lengths each compound wins"},
         "race_shape": {"type": "string", "description": "180-280 words: the stop-count call and WHY. Lead with stop_decision.optimal_stops, then decompose stop_decision.crossover — the extra_pit_cost_s of one more stop vs the fresh_rubber_saving_s it buys — to explain why that count wins. Flag any plan's laps_over_cliff. Use stop_decision.sc_flips_call / sc_favored_stops to say whether a Safety Car tips it toward more stops, and track_position_bias for how much staying out is worth here. If strategy_win_rates is present, cite it alongside the time-based case: each candidate's win_probability/podium_probability is a REAL Monte Carlo result for strategy_win_rates.acronym (not an estimate) — e.g. 'X wins the race on this plan in N% of simulations vs M% on the alternative'. This is the one place in the briefing a probability like that belongs; everywhere else stays in the deterministic time-delta language stop_decision already uses."},
         "the_undercut": {"type": "string", "description": "120-200 words on the undercut vs the overcut, using the undercut object: fresh_gain_per_lap and net_undercut_s (fresh-tyre gain over the window, net of the out-lap), judged against pit_loss_s and the verdict. Say plainly whether teams should pit early to jump rivals (undercut) or hold track position and extend (overcut), and tie it to how hard passing is here."},
-        "the_doors":  {"type": "string", "description": "180-300 words: the reversible bets on the table. Use doors.cards (cost_positions of a pit-lane start vs keeping the grid slot, with win/podium odds each way) and doors.expected_movers to argue where grid position is worth defending and where it is a free option to trade for setup. Use overtaking.pass_threshold_s_per_lap as the pace edge needed to pass. Temper the dry door costs with doors.sc_refund (an early-SC discount) and weather_outlook (if rain_risk is above low, the costs shrink). Ground the recovery claims in recovery_prior (how back-half starters actually finished here in recent years, incl. best_recovery). Frame each choice as a 2-way (reversible, bounded downside) or 1-way (irreversible) door. If championship.title_clinched is true, say plainly that the title is already mathematically decided (name championship.clinched_by) and frame doors purely as a position/points exercise, not title jeopardy. Otherwise, if championship shows a grid driver within a handful of points of the lead with few races_remaining, note plainly that a title fight narrows which doors are worth opening — bounded-downside plans matter more than usual for that driver specifically."},
+        "the_doors":  {"type": "string", "description": "180-300 words: the reversible bets on the table. Use doors.cards (cost_positions of a pit-lane start vs keeping the grid slot, with win/podium odds each way) and doors.expected_movers to argue where grid position is worth defending and where it is a free option to trade for setup. Use overtaking.pass_threshold_s_per_lap as the pace edge needed to pass, citing overtaking.pass_threshold_n as the real sample size behind it. Temper the dry door costs with doors.sc_refund (an early-SC discount) and weather_outlook (if rain_risk is above low, the costs shrink). Ground the recovery claims in recovery_prior (how back-half starters actually finished here in recent years, incl. best_recovery and its own sample_size). Frame each choice as a 2-way (reversible, bounded downside) or 1-way (irreversible) door. If championship.title_clinched is true, say plainly that the title is already mathematically decided (name championship.clinched_by) and frame doors purely as a position/points exercise, not title jeopardy. Otherwise, if championship shows a grid driver within a handful of points of the lead with few races_remaining, note plainly that a title fight narrows which doors are worth opening — bounded-downside plans matter more than usual for that driver specifically."},
         "projection": {"type": "string", "description": "120-220 words: what the model projects from the grid — use long_run_pace to name who is out of position (pace rank vs grid slot) and the projection forecasts (win/podium probabilities) to frame the likely podium; flag the assumptions (start compound, grid spread)"},
         "watch_list": {"type": "string", "description": "80-160 words: the 2-4 unknowns that get filled in during the first stint, and exactly what to watch for each"},
     },
@@ -949,16 +971,19 @@ def _overtaking_cost(total_laps: int, circuit: str) -> dict:
     is_street = is_street_circuit(circuit)
     w = track_position_weight(circuit)
     threshold = pass_threshold_for(circuit)
+    n = pass_threshold_n_for(circuit)
     return {
         "track_position_weight": w,
         "battle_window_laps": BATTLE_WINDOW_LAPS,
         "gap_assumed_s": GAP_THRESHOLD_S,
         "pass_threshold_s_per_lap": round(threshold, 2),
+        "pass_threshold_n": n,
         "difficulty": "hard" if is_street else "moderate",
-        "note": (f"Measured from real 2023-2026 races: a following car needs "
-                 f"about {threshold:.2f} s/lap of pace advantage, at a close "
-                 f"gap, for a 50% chance of completing the pass by the next "
-                 f"lap here. Higher means harder to overtake."),
+        "note": (f"Measured from real 2023-2026 races (n={n} close-pair "
+                 f"samples): a following car needs about {threshold:.2f} "
+                 f"s/lap of pace advantage, at a close gap, for a 50% "
+                 f"chance of completing the pass by the next lap here. "
+                 f"Higher means harder to overtake."),
     }
 
 
@@ -1804,8 +1829,10 @@ def build_prerace_data(meeting_key: int, total_laps: int | None = None) -> dict:
     # this wrong pushes the strategy search toward under-stopping (every
     # extra stop looks ~4s more expensive than it really is at a circuit
     # like Monaco), compounding with any other under-stopping bias.
-    pit_loss = (get_avg_pit_loss(sprint_key, HIST_TTL) if sprint_key
-                else pit_loss_for(circuit))
+    if sprint_key:
+        pit_loss, pit_loss_n, _ = get_avg_pit_loss_with_n(sprint_key, HIST_TTL)
+    else:
+        pit_loss, pit_loss_n = pit_loss_for(circuit), pit_loss_n_for(circuit)
     # ── tyre inventory: what the top 10 actually hold ────────────────────────
     inventory_summary = None
     try:
@@ -2132,6 +2159,7 @@ def build_prerace_data(meeting_key: int, total_laps: int | None = None) -> dict:
         "strategy_win_rates": strategy_win_rates,
         "pit_loss": pit_loss,
         "pit_loss_source": "sprint_measured" if sprint_key else "circuit_measured",
+        "pit_loss_n": pit_loss_n,
         "sc_probability": sc_prob,
         "long_run_pace": pace_rows,
         # Sessions whose laps/stints/drivers fetch failed (almost always an

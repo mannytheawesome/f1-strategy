@@ -224,12 +224,15 @@ def aggregate(races_cache: dict) -> dict:
             all_samples.extend(v["samples"])
 
     out = {}
+    out_n = {}
     for circuit, samples in by_circuit.items():
         t = _threshold_from_samples(samples)
         if t is not None:
             out[circuit] = t
+            out_n[circuit] = len(samples)
     default = _threshold_from_samples(all_samples)
     return {"by_circuit": out,
+           "by_circuit_n": out_n,
            "default": default if default is not None else 1.1,
            "n_races": sum(1 for v in races_cache.values() if v and v["samples"]),
            "n_samples": len(all_samples)}

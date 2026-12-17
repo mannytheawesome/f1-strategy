@@ -926,9 +926,196 @@ three best-scoped items from the list above:
   `tests/test_lapping_tax_delta.py`, `tests/test_briefing_grading.py`,
   plus `tests/test_recalibrator.py` updated for the fourth calibration.
 
-**Still queued** (not started): the median-lap-reference chart, overtakes
-classified by mechanism, and a UI-wide sample-size/uncertainty sweep — see
-the memory file `f1_strategy_offseason_2026.md` for the up-to-date list.
+**Phase B + C shipped 2026-12-17, same day**: the two "missing entirely"
+items from the original list.
+
+- **Median-lap-reference chart** (`engine.race_charts.median_lap_reference`)
+  — Buscombe's own term for her single most load-bearing visual, and this
+  project had nothing equivalent. Every driver's raw lap time plotted
+  against the race's own de-facto winner's (most laps, smallest cumulative
+  time — not the lap-1 leader) median CLEAN lap; above the zero line = that
+  driver was faster than the reference's typical pace THAT lap. Deliberately
+  NOT the same as `race_trace` (cumulative gap, a track-position question) —
+  this is raw per-lap pace. Pit in/out laps excluded from every driver's own
+  series (one pit-loss spike would dwarf the chart's whole y-scale); SC/VSC
+  laps are NOT excluded, since a real neutralisation dip is part of the
+  honest picture. Frontend reuses `raceTraceSVG`/`wireRaceTrace`'s exact
+  structure and hover pattern (new `medianLapReferenceSVG`/
+  `wireMedianLapReference`), just with the y-axis sign flipped (faster
+  drawn above, not below). Verified end-to-end in-browser against live Abu
+  Dhabi 2026 data: hover tooltip correctly showed every driver's signed
+  delta for a lap, sorted fastest-first.
+- **Overtakes classified by mechanism** (`engine.race_charts.
+  classify_overtakes`) — restart / tyre-age-offset / pace-gap / DRS-power,
+  not a flat tally, closing the gap CLAUDE.md's own "Editorial bar" entry
+  flagged: this project already measures the two real numbers classification
+  needs (`engine.overtake_delta`'s circuit-specific 50%-pass pace threshold,
+  `engine.predictor.detect_sc`'s real SC/VSC windows) — this just finally
+  puts them together. A pass is detected the same way
+  `engine.overtake_calibration` measures the threshold itself: two cars
+  ADJACENT in the cumulative-time running order swapping cleanly between one
+  lap and the next (reusing the same proxy `race_trace`/`rejoin_map`/
+  `lapping_tax` already use, not a new `/intervals` fetch). A lap where 3+
+  cars reorder at once is genuinely ambiguous about who passed whom and is
+  skipped, not guessed at — verified directly with a dedicated test
+  constructing exactly that shape. Priority when multiple explanations
+  apply: `restart` (most specific) > `tyre_age_offset` > whichever side of
+  the real measured pass threshold the pace delta falls on.
+
+  **Real bug caught verifying against live Abu Dhabi 2026 data, fixed same
+  session**: the first version had no field-median sanity filter on the
+  swap lap itself, unlike `engine.overtake_calibration._close_pair_samples`
+  (which already excludes a lap > 1.1x the field's own median that lap as
+  incident/pit-adjacent). One real event showed an ~18.2s/lap "pace gap"
+  pass — one side's lap was almost certainly affected by its own pit entry
+  (not flagged by `is_pit_out_lap`, which only marks the OUT lap), not a
+  genuine racing battle. Fixed by adding the identical field-median filter;
+  re-verified live: the anomalous row disappeared (36 → 35 events), every
+  remaining pace delta reads as a plausible real racing number (1.3–3.6s/
+  lap). A dedicated regression test reproduces the exact shape (a lap-8
+  outlier for one driver amid three others at normal pace).
+
+  Surfaced as a new "Key passes, classified" card (count badges per
+  mechanism + a full event table) rather than folded into the LLM-authored
+  "Key moments" beats — deliberately deterministic/Python-computed, same
+  reasoning as `stops_graded`, so it's fully testable and verifiable without
+  any LLM call or `PACK_VERSION` bump.
+
+21 new tests across both items (`tests/test_race_charts.py`). Full suite
+508/508 passing.
+
+**Phase D shipped 2026-12-17, same day**: the sample-size/uncertainty-callout
+sweep CLAUDE.md's "Editorial bar" entry asked for — scoped down to the
+quantities that actually had, or could reasonably get, a real `n` and an
+existing UI surface to attach it to, after an explicit audit (see below)
+rather than assumed across the board.
+
+**Audit first, scope second.** A dedicated research pass checked all six
+CLAUDE.md-named/added quantities (SC rate, DNF rate, pit loss, undercut
+shift, plus the two measured this same day — overtake pass-threshold,
+lapping tax) against three questions: does the computing function return a
+real sample count, does the data pack carry it, does the UI render it.
+Result: lapping tax was already done right (the reference example, built
+earlier this same session). Pit loss and overtake pass-threshold had a real
+`n` sitting in code comments or discarded inside a helper function, with an
+existing UI number to attach it to — tractable. SC rate's per-circuit table
+has no retained sample size anywhere, not even in a comment — the original
+2018-2025 research that produced those numbers didn't keep per-circuit
+counts, so "surfacing" it would mean a brand-new historical measurement
+project, not a wiring fix. DNF rate and undercut shift have **no UI surface
+at all** — DNF rate never leaves `run_monte_carlo`'s local scope, and
+`undercut_shift_for`'s number only ever silently nudges a pit lap earlier/
+later inside `_shift_medium_start_earlier`, never shown as its own figure.
+Adding a callout to either would mean inventing new UI first, a product
+decision beyond "add n next to an existing number" — both independently
+re-confirmed (not just taken on the audit's word) by grepping
+`frontend/briefing.js` directly. Deferred, not silently dropped.
+
+**Pit loss**: `engine/pit_loss.py` gained `CIRCUIT_PIT_LOSS_N` (promoted
+from `CIRCUIT_PIT_LOSS`'s own trailing comments — verified programmatically,
+not by eye, that every value was transcribed correctly) and
+`pit_loss_n_for()`. `data/live.py`'s `get_avg_pit_loss` (which silently
+discarded `len(durations)`, the real THIS-RACE stop count, before
+returning) is now a thin wrapper around a new `get_avg_pit_loss_with_n`,
+which also reports whether the number came from real stops this session or
+the historical circuit table. Wired into both the pre-race pack
+(`pit_loss_n`) and the post-race debrief pack (`pit_loss_n`,
+`pit_loss_source` — new to that pack) and four separate frontend render
+sites (pre-race header, debrief header, the rejoin-trap chart caption, and
+"the decision on one page"'s pit-loss rule line). `get_avg_pit_loss` itself
+had **zero prior test coverage** despite being a real calculation (the
+15-35s plausibility filter, the circuit-table fallback) — added 7 tests
+closing that gap, not just testing the new fields.
+
+**Overtake pass-threshold**: required an actual code change, not just
+wiring — both the bootstrap dict (`OVERTAKE_PASS_THRESHOLD_S`) and the
+*live, self-updating* calibration (`engine.overtake_calibration.aggregate`)
+discarded their per-circuit sample counts, keeping only a pooled
+whole-table `n_samples`. Added `by_circuit_n` to `aggregate()`'s output
+(verified the real on-disk `var/overtake_delta.json` predates this change
+and has no such key, so `pass_threshold_n_for()` falls back to the live
+file's own pooled `n_samples` for a stale-format file rather than crashing
+or citing an unrelated bootstrap count) and `OVERTAKE_PASS_THRESHOLD_N`
+(promoted from the bootstrap comments, same transcription check as pit
+loss). Threaded through `_overtaking_cost()` ("the doors" card),
+`classify_overtakes()` ("Key passes, classified"), and `rejoin_map()`'s
+verdict sentence.
+
+**Real-data regeneration surfaced a genuine, pre-existing, documented
+phenomenon — not a bug.** Running the live calibration against the current
+cache (now 92 races, up from the Oct-22 snapshot's 85, since Abu Dhabi and
+the rest of the season completed since) moved Yas Marina's own threshold
+from 1.19 to 0.88 — a big single-circuit swing from one additional race's
+worth of samples. Checked against this module's own documented history
+before accepting it: the same file already records Baku and Hungaroring
+each swinging this much on a single refresh (`OVERTAKE_PASS_THRESHOLD_S`'s
+comment history), with the explicit stated discipline "treat any
+single-run crossing with the same scepticism until it's survived a
+refresh." This is that same known characteristic, not a new instability
+introduced here — and `var/` is fully gitignored, so this local
+regeneration (done only to verify the code change) never reaches the
+commit; production's own daily recalibrator will reach the same state on
+its own schedule.
+
+Verified end-to-end in-browser against live Abu Dhabi 2026 data on both the
+pre-race and post-race pages (not just curl) — every new callout renders
+with real, sensible numbers; one false alarm along the way (a "Something
+went wrong" page load) traced to a transient OpenF1 429 rate-limit from this
+session's own heavy local testing, confirmed unrelated to this change by
+reading the browser console error directly rather than assumed. 32 new/
+updated tests. Full suite 529/529 passing.
+
+**Phase E shipped 2026-12-17, same day — the last item on the editorial
+redesign list.** `NARRATIVE_SYSTEM` (`engine/briefing.py`) and
+`PRERACE_SYSTEM` (`engine/prerace.py`) both gained two new hard rules:
+- **CONDITION → COST → RULE**: no bare verdicts — every claim must state
+  the real condition, the number it costs (seconds/positions/probability),
+  and the rule that follows, with a worked example in the prompt itself
+  for each file (`"pit loss here is 25.2s against a field where deg is
+  flat, so a marginal extra stop has real ground to make back"` /
+  `"FP long-run pace puts X 0.3s/lap clear of the field median, enough to
+  cover an extra lap of tyre wear before the undercut threatens"`).
+- **UNCERTAINTY**: whenever the pack itself marks a number's confidence or
+  sample size, say so rather than stating it as settled fact — a
+  LOW-confidence or thin-sample figure gets a visible hedge, never the
+  same flat certainty as a well-sampled one. Named explicitly, per file,
+  to the REAL fields that carry this signal today: `deg_curves.*.
+  confidence`/`data_points` (both files), `prerace_scorecard`'s
+  `baseline_mae`/`vs_baseline` and `pit_loss_source`/`pit_loss_n` (debrief);
+  plus `long_run_pace` rows' `low_confidence`/`race_pace_only`,
+  `overtaking.pass_threshold_n`, `recovery_prior.sample_size`,
+  `pace_data_incomplete`, `resurfacing_caveat`, `weather_outlook.
+  strategy_caveat` (pre-race). `the_doors`'s own schema field description
+  was tightened to explicitly ask for `pass_threshold_n`/`sample_size`
+  alongside the numbers it already cited.
+
+**Honest limit on verification**: this environment has no Anthropic API
+key configured (confirmed directly — no `.env`, no shell env var), so
+there is no way to call the LLM and read real output under the new prompt;
+narrative-following is also not something a unit test can check even with
+a key. What WAS verified, concretely: every field name named in each
+prompt's new UNCERTAINTY rule is a real dict key that this project's own
+pack-building code (or `predictor.curves_to_dict`, which both packs'
+`deg_curves` field comes from) actually sets — not a typo or a stale
+reference to something since renamed (`tests/test_narrative_editorial_rules.py`,
+built to parse the literal UNCERTAINTY clause out of each prompt string and
+cross-check every identifier against the real source — caught and fixed a
+bug in the test's own clause-boundary parsing before it was trustworthy).
+Also added a plain-string regression guard so the discipline itself can't
+be silently weakened or reverted by a future edit without a test noticing.
+
+**`PACK_VERSION` bumped in both files purely to force cache invalidation**,
+despite no pack-shape change — `build_briefing_data`'s cache check
+(`cached.get("pack_version") == PACK_VERSION`) is the only lever this
+project has for "regenerate the narrative," and it's gated on nothing but
+that equality; leaving the version untouched would have meant every
+already-cached debrief/pre-race narrative, written under the OLD prompt,
+kept being served forever. `prerace.PACK_VERSION` 51→52,
+`briefing.PACK_VERSION` 19→20.
+
+This closes out every item on the original "Editorial bar" list from
+2026-11-29 (Phases A through E, all shipped the same day — 2026-12-17).
+8 new tests. Full suite 537/537 passing.
 
 ### Product / UI
 - [x] Wire `/api/tyre_inventory` into the FP/Race left panel (backend done). Done

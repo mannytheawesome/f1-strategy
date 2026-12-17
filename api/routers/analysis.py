@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 
 from data.live import (
     get_session, get_laps, get_stints, get_drivers, get_weather_summary,
-    get_avg_pit_loss, _get, _cached_get, HIST_TTL,
+    get_avg_pit_loss, get_avg_pit_loss_with_n, _get, _cached_get, HIST_TTL,
 )
 from engine.fp_analysis import analyse_fp, _field_compound_summary
 from engine.quali_analysis import analyse_quali
@@ -333,8 +333,9 @@ def strategy_duel_route(session_key: int, total_laps: int = None):
 @router.get("/api/race_charts")
 def race_charts_route(session_key: int):
     """RSS-style per-race chart datasets, all rebuilt from this race's public lap
-    timing: the gap-to-leader trace (#5), the rejoin trap (#4a), the leader's
-    lapping tax (#4b), and the decision-on-one-page panel (#3)."""
+    timing: the gap-to-leader trace (#5), the median-lap pace reference, the
+    rejoin trap (#4a), the leader's lapping tax (#4b), and the
+    decision-on-one-page panel (#3)."""
     try:
         session = get_session(session_key)
         if _session_mode(session) not in ("RACE", "SPRINT"):
@@ -355,7 +356,8 @@ def race_charts_route(session_key: int):
                     for num, d in drivers_raw.items()}
         team_colours = {num: d.get("team_colour") for num, d in drivers_raw.items()}
 
-        pit_loss = get_avg_pit_loss(session_key, HIST_TTL) or PIT_LOSS
+        pit_loss, pit_loss_n, pit_loss_source = get_avg_pit_loss_with_n(session_key, HIST_TTL)
+        pit_loss = pit_loss or PIT_LOSS
         curves   = build_degradation_curves(all_laps, race_stints)
 
         # A rough pit window from the best 1-stop on this race's deg curves.
@@ -379,10 +381,13 @@ def race_charts_route(session_key: int):
             "circuit":       session.get("circuit_short_name", ""),
             "total_laps":    total_laps,
             "race_trace":    rc.race_trace(all_laps, stints_by_driver, acronyms, total_laps, team_colours),
+            "median_lap_reference": rc.median_lap_reference(all_laps, stints_by_driver, acronyms, total_laps, team_colours),
+            "overtakes":     rc.classify_overtakes(all_laps, stints_by_driver, acronyms, total_laps,
+                                                   session.get("circuit_short_name", ""), team_colours),
             "rejoin_map":    rc.rejoin_map(all_laps, pit_loss, total_laps,
-                                          session.get("circuit_short_name", "")),
+                                          session.get("circuit_short_name", ""), pit_loss_n),
             "lapping_tax":   rc.lapping_tax(all_laps, total_laps),
-            "decision_page": rc.decision_page(curves, pit_loss, total_laps, field_bl, window),
+            "decision_page": rc.decision_page(curves, pit_loss, total_laps, field_bl, window, pit_loss_n),
         }
     except HTTPException:
         raise

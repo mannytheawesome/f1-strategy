@@ -52,8 +52,30 @@ CIRCUIT_PIT_LOSS = {
 # Field median across all measured stops — a better blind guess than the old
 # flat 22.0 for a circuit we have never raced on.
 DEFAULT_PIT_LOSS = 22.6
+DEFAULT_PIT_LOSS_N = 2083   # the full cache, not any one circuit's own count
+
+# The same sample sizes as CIRCUIT_PIT_LOSS's trailing comments, promoted to
+# real data so the UI can show "measured from n=X real stops" next to the
+# number instead of leaving the count sitting only in a code comment --
+# editorial-redesign phase D (2026-12-17), CLAUDE.md's "Explicit sample-size/
+# uncertainty callouts next to every headline rate" item.
+CIRCUIT_PIT_LOSS_N = {
+    "montreal": 112, "monte carlo": 102, "monaco": 102, "melbourne": 78,
+    "spa-francorchamps": 110, "spa": 110, "miami": 69, "jeddah": 28,
+    "austin": 78, "hungaroring": 146, "baku": 44, "spielberg": 141,
+    "interlagos": 81, "las vegas": 71, "yas marina circuit": 88,
+    "yas marina": 88, "mexico city": 63, "suzuka": 97, "shanghai": 58,
+    "catalunya": 166, "zandvoort": 93, "sakhir": 112, "silverstone": 112,
+    "monza": 73, "singapore": 47, "lusail": 78, "imola": 36,
+}
 
 
 def pit_loss_for(circuit: str) -> float:
     """Measured pit loss for a circuit, falling back to the field median."""
     return CIRCUIT_PIT_LOSS.get((circuit or "").lower(), DEFAULT_PIT_LOSS)
+
+
+def pit_loss_n_for(circuit: str) -> int:
+    """Real stop count behind pit_loss_for(circuit)'s number -- DEFAULT_PIT_LOSS_N
+    (the whole cache) when this circuit has no measured entry of its own."""
+    return CIRCUIT_PIT_LOSS_N.get((circuit or "").lower(), DEFAULT_PIT_LOSS_N)

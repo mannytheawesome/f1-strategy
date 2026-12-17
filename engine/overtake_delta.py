@@ -86,6 +86,20 @@ OVERTAKE_PASS_THRESHOLD_S: dict[str, float] = {
 # from too little data, but because a close gap there may genuinely never
 # reliably convert within one lap).
 DEFAULT_OVERTAKE_PASS_THRESHOLD_S = 1.14
+DEFAULT_OVERTAKE_PASS_THRESHOLD_N = 36117   # the full pooled 2023-2026 cache
+
+# The same sample sizes as OVERTAKE_PASS_THRESHOLD_S's trailing comments,
+# promoted to real data so the UI can show "n=X real matched drivers" next
+# to the number instead of leaving the count sitting only in a code
+# comment -- editorial-redesign phase D (2026-12-17), CLAUDE.md's "Explicit
+# sample-size/uncertainty callouts" item.
+OVERTAKE_PASS_THRESHOLD_N: dict[str, int] = {
+    "monza": 1701, "shanghai": 1233, "miami": 1467, "spielberg": 1508,
+    "catalunya": 1543, "melbourne": 1326, "interlagos": 1372,
+    "spa-francorchamps": 1443, "yas marina circuit": 1346, "zandvoort": 2156,
+    "austin": 1054, "baku": 1853, "suzuka": 1639, "silverstone": 1520,
+    "mexico city": 1454,
+}
 
 
 def pass_threshold_for(circuit: str) -> float:
@@ -104,3 +118,18 @@ def pass_threshold_for(circuit: str) -> float:
     if live is not None:
         return live["by_circuit"].get(key, live["default"])
     return OVERTAKE_PASS_THRESHOLD_S.get(key, DEFAULT_OVERTAKE_PASS_THRESHOLD_S)
+
+
+def pass_threshold_n_for(circuit: str) -> int:
+    """Real sample count behind pass_threshold_for(circuit)'s number --
+    same live-then-bootstrap preference. A live file from before
+    `by_circuit_n` existed (see engine.overtake_calibration.aggregate)
+    falls back to the live file's own pooled n_samples rather than the
+    bootstrap, since the live threshold itself is already in use at that
+    point -- citing the bootstrap's n would describe a different number."""
+    from engine.overtake_calibration import load_calibration
+    key = (circuit or "").lower()
+    live = load_calibration()
+    if live is not None:
+        return live.get("by_circuit_n", {}).get(key, live.get("n_samples", DEFAULT_OVERTAKE_PASS_THRESHOLD_N))
+    return OVERTAKE_PASS_THRESHOLD_N.get(key, DEFAULT_OVERTAKE_PASS_THRESHOLD_N)
