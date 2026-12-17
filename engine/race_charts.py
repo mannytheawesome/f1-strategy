@@ -102,7 +102,8 @@ def race_trace(all_laps: list[dict], stints_by_driver: dict[int, list[dict]],
     return {"total_laps": total_laps, "drivers": drivers}
 
 
-def rejoin_map(all_laps: list[dict], pit_loss: float, total_laps: int) -> dict:
+def rejoin_map(all_laps: list[dict], pit_loss: float, total_laps: int,
+               circuit: str = "") -> dict:
     """The "rejoin trap": if the lap leader pits on lap L and loses `pit_loss`
     seconds, how many cars do they rejoin behind? A car is jumped when its
     cumulative time at lap L sits inside (leader_time, leader_time + pit_loss).
@@ -120,23 +121,46 @@ def rejoin_map(all_laps: list[dict], pit_loss: float, total_laps: int) -> dict:
     # start, so a "rejoin behind everyone" there isn't a real strategic trap.
     trap_candidates = [p for p in points if p["lap"] >= 6] or points
     worst = max(trap_candidates, key=lambda p: p["rejoin_behind"], default=None)
+    worst_lap = worst["lap"] if worst else None
+    worst_count = worst["rejoin_behind"] if worst else 0
+
+    # Decision-relevant line, not just a chart: what a rejoin into traffic
+    # actually costs, grounded in the real measured pass-threshold for this
+    # circuit (engine.overtake_delta — fit from adjacent close-pair passing
+    # data, not a guess) rather than a vague "DRS train" caption with no number.
+    verdict = None
+    if worst_lap and worst_count > 0:
+        from engine.overtake_delta import pass_threshold_for
+        threshold = pass_threshold_for(circuit)
+        car_word = "car" if worst_count == 1 else "cars"
+        verdict = (f"Boxing on lap {worst_lap} rejoins the leader behind "
+                  f"{worst_count} {car_word} — enough for a DRS train unless "
+                  f"they find {threshold:.2f}s/lap more pace than the cars ahead.")
+
     return {
         "total_laps": total_laps,
         "pit_loss": round(pit_loss, 2),
         "points": points,
-        "worst_lap": worst["lap"] if worst else None,
-        "worst_count": worst["rejoin_behind"] if worst else 0,
+        "worst_lap": worst_lap,
+        "worst_count": worst_count,
+        "verdict": verdict,
     }
 
 
 def lapping_tax(all_laps: list[dict], total_laps: int) -> dict:
     """The leader's "lapping tax": as the leader catches backmarkers, count the
-    lapped cars running within ~pit-window time of the leader each lap and
-    estimate the pace lost. The tax is an ESTIMATE — a proxy for traffic density,
-    not a measured clean-air delta."""
+    lapped cars running within the traffic window of the leader each lap and
+    price the pace lost. `TAX_PER_CAR_S`/`TRAFFIC_WINDOW_S` are now a real,
+    measured snapshot (engine.lapping_tax_calibration/lapping_tax_delta) —
+    fit from residuals against each leader's own degradation curve across
+    2023-2026, not a guess — but still a statistical average, not a bespoke
+    read of this specific race; `measured=False` signals the rare case where
+    neither the live calibration nor the bootstrap snapshot found a clean
+    signal, and callers should fall back to the old proxy framing."""
+    from engine.lapping_tax_delta import tax_per_car_for, traffic_window_for
+    TAX_PER_CAR_S, measured, n_samples = tax_per_car_for()
+    TRAFFIC_WINDOW_S = traffic_window_for()
     cum = _cum_race_time(all_laps, total_laps)
-    TRAFFIC_WINDOW_S = 25.0     # a backmarker within this many s is "in the way"
-    TAX_PER_CAR_S = 0.4         # rough pace cost per lapped car cleared, per lap
 
     points = []
     running_tax = 0.0
@@ -163,7 +187,9 @@ def lapping_tax(all_laps: list[dict], total_laps: int) -> dict:
                        "cumulative_tax_s": round(running_tax, 1)})
     return {
         "total_laps": total_laps,
-        "estimate": True,
+        "measured": measured,
+        "tax_per_car_s": TAX_PER_CAR_S,
+        "n_samples": n_samples,
         "total_tax_s": round(running_tax, 1),
         "points": points,
     }

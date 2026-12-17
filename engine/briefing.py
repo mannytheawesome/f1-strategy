@@ -27,7 +27,8 @@ from engine.predictor import (
 
 # Bumped whenever the data-pack shape changes; cached briefings with an older
 # version are rebuilt (and their narrative regenerated) on next request.
-PACK_VERSION = 17  # 17: corner_sensitivity falls back to fresh/worn-tyre degradation
+PACK_VERSION = 18  # 18: stops_graded gains `explain`; prerace_scorecard gains
+                   # baseline_mae/vs_baseline (editorial-redesign phase A)
 
 BRIEFING_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                             "briefings")
@@ -68,7 +69,9 @@ copied from the pack (e.g. "+54.66s", "P3→P2", "-2.256 pace") — not a senten
 `tag` is whichever of stop / drive / tyres / strategy / crash_out best labels the moment.
 - prior_check: if prerace_scorecard is null in the data pack, return an EMPTY STRING \
 for prior_check — never invent a grade. When present, be honest: credit the hits and \
-own the misses using its numbers.
+own the misses using its numbers, and cite vs_baseline/baseline_mae to say whether \
+THIS race's projection_mae was sharper or rougher than the model's own season average \
+— a number alone doesn't tell the reader whether it was a good or bad call.
 - whatif_verdict: if whatif_scenario is null, return an EMPTY STRING — never invent a \
 counterfactual. When present, it is a REAL re-simulation of the whole race (not a guess): \
 state plainly that pitting on alt_stop_lap instead of real_stop_lap would have gained \
@@ -108,7 +111,7 @@ NARRATIVE_SCHEMA = {
         },
         "tyre_verdict":  {"type": "string", "description": "Max 60 words: the one or two things the degradation numbers show -- compound ranking, who managed tyres well/badly. This is a short intro sitting above the deg-curve chart, not a restatement of every number in it."},
         "stops_verdict": {"type": "string", "description": "Max 60 words: the headline read on the pit calls as a group, from stops_graded -- e.g. how many were SC-assisted, the overall best/worst margin. Sits directly above that table; don't re-list stops already covered in beats."},
-        "prior_check":   {"type": "string", "description": "Max 60 words grading the race-morning briefing against the result, using prerace_scorecard: projection MAE, winner/podium hit, door calls. Honest scorekeeping. EMPTY STRING if prerace_scorecard is null."},
+        "prior_check":   {"type": "string", "description": "Max 60 words grading the race-morning briefing against the result, using prerace_scorecard: projection MAE vs baseline_mae/vs_baseline, winner/podium hit, door calls. Honest scorekeeping. EMPTY STRING if prerace_scorecard is null."},
         "whatif_verdict": {"type": "string", "description": "Max 50 words stating what the re-simulation in whatif_scenario found: pitting on alt_stop_lap instead of real_stop_lap gains delta_position position(s). This sits beside the what-if chart. EMPTY STRING if whatif_scenario is null."},
         "corner_verdict": {"type": "string", "description": "Max 50 words naming corner_sensitivity's canary_corners (biggest a-vs-b apex speed loss -- the earliest, clearest tell) and liar_corners (smallest -- a misleading read). Use mode/a_label/b_label to describe what was actually compared (wet vs dry, or fresh vs worn tyres) -- don't assume it was about weather. Cite loss_pct. EMPTY STRING if corner_sensitivity is null."},
     },
@@ -164,6 +167,20 @@ def _grade_stops(stints_by_driver: dict, acronyms: dict, curves: dict,
                 if gain >= threshold:
                     label = name
                     break
+
+            # Condition -> cost -> rule, spelled out per stop rather than
+            # left for the reader to reconstruct from a bare grade column
+            # (the editorial-bar gap flagged in CLAUDE.md's "Editorial bar"
+            # entry, 2026-11-29).
+            explain = (f"Pitted lap {stop_lap} onto {new_c} with the {old_c} "
+                      f"already {age_at_stop} laps old — the curve says "
+                      f"that's worth {gain:+.1f}s over the next {window} laps")
+            if neutralised:
+                factor = VSC_PIT_FACTOR if neutralised == "VSC" else SC_PIT_FACTOR
+                explain += (f", stop neutralised under {neutralised} "
+                           f"(pit lane {round((1 - factor) * 100)}% cheaper than green)")
+            explain += f" → {label.upper()}."
+
             out.append({
                 "acronym":      acronyms.get(num, str(num)),
                 "driver_number": num,
@@ -174,6 +191,7 @@ def _grade_stops(stints_by_driver: dict, acronyms: dict, curves: dict,
                 "under_sc":     neutralised is not None,
                 "gain_s":       round(gain, 2),
                 "grade":        label,
+                "explain":      explain,
             })
     out.sort(key=lambda s: -s["gain_s"])
     return out
@@ -390,6 +408,28 @@ def _stint_pace_table(all_laps: list, stints_by_driver: dict, acronyms: dict,
     return {"fuel_evo_band": round(FUEL_RATE * 1.5, 3), "stints": rows, "field": field}
 
 
+# This project's own backtested overall MAE (CLAUDE.md's headline table,
+# "Overall: 84.8% winner-hit, MAE 1.48 over 243 checkpoints") -- a bootstrap
+# snapshot, same convention as every other hardcoded calibration constant in
+# this codebase (pit_loss.py, overtake_delta.py, undercut_shift.py): refresh
+# this number after re-running `python backtest_full.py evaluate`.
+BACKTEST_BASELINE_MAE = 1.48
+# How far a single race's MAE has to move from the baseline before it's
+# worth calling out as unusually sharp/rough rather than "about average" --
+# loose enough that ordinary race-to-race noise doesn't trip it (the
+# baseline table's own per-fraction spread is 1.07-1.83).
+BASELINE_MAE_NOTABLE_DELTA = 0.3
+
+
+def _vs_baseline(mae: float) -> str:
+    delta = mae - BACKTEST_BASELINE_MAE
+    if delta <= -BASELINE_MAE_NOTABLE_DELTA:
+        return "sharper than usual"
+    if delta >= BASELINE_MAE_NOTABLE_DELTA:
+        return "rougher than usual"
+    return "about average"
+
+
 def _prerace_scorecard(meeting_key, results: list[dict]) -> dict | None:
     """Grade the race-morning briefing against the result — the newsletter's
     'experiment, published at last'. Scores the lap-0 projection and the
@@ -436,6 +476,7 @@ def _prerace_scorecard(meeting_key, results: list[dict]) -> dict | None:
         return None
 
     mae = round(sum(abs(pred[a] - actual[a]) for a in common) / len(common), 2)
+    vs_baseline = _vs_baseline(mae)
     proj_order = [f["acronym"] for f in sorted(proj, key=lambda f: f["predicted_position"])]
     actual_order = sorted(actual, key=actual.get)
     proj_podium, actual_podium = proj_order[:3], actual_order[:3]
@@ -460,6 +501,8 @@ def _prerace_scorecard(meeting_key, results: list[dict]) -> dict | None:
         "meeting_key":     meeting_key,
         "drivers_scored":  len(common),
         "projection_mae":  mae,
+        "baseline_mae":    BACKTEST_BASELINE_MAE,
+        "vs_baseline":     vs_baseline,
         "winner":          {"projected": proj_order[0] if proj_order else None,
                             "actual": actual_order[0] if actual_order else None,
                             "hit": bool(proj_order) and proj_order[0] == actual_order[0]},
@@ -467,9 +510,10 @@ def _prerace_scorecard(meeting_key, results: list[dict]) -> dict | None:
                             "hits": len(set(proj_podium) & set(actual_podium))},
         "mover_calls":     {"correct": hits, "total": calls, "detail": detail},
         "note": ("Race-morning projection graded against the result: projection_mae "
-                 "is mean absolute finishing-position error; mover_calls scores "
-                 "whether the door/out-of-position calls moved in the predicted "
-                 "direction."),
+                 "is mean absolute finishing-position error, compared against this "
+                 "model's own backtested season baseline (baseline_mae); mover_calls "
+                 "scores whether the door/out-of-position calls moved in the "
+                 "predicted direction."),
     }
 
 

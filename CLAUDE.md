@@ -879,6 +879,57 @@ as the brief for whoever (human or a future session) does the next-season
 content redesign; the concrete file-level pointers above are the starting
 list, not a final spec.
 
+**Phase A shipped 2026-12-17** (after the season/exam break ended), the
+three best-scoped items from the list above:
+- **`lapping_tax` was measured for real, not cut.** User explicitly chose
+  to build a real calibration (`engine/lapping_tax_calibration.py`, same
+  shape as `overtake_calibration.py`) rather than demote the chart to a
+  footnote. Method: for every green-flag lap of the 2023-2026 cache, find
+  that lap's real race leader and compute their lap-time residual against
+  their own fuel+age-corrected degradation curve, bucketed by how many
+  lapped cars sat within a candidate traffic window; Theil-Sen slope
+  across the bucket medians gives the per-car cost. Clean, genuinely
+  monotonic signal at every window width 20-35s (grown across several
+  real incremental runs to 92 races / 5338 leader-lap samples) — real
+  cost is **0.59s/lap per lapped car** at a 20s window, ~45% higher than
+  the old invented 0.4, with most of the cost in the FIRST backmarker
+  encountered (diminishing returns after that). Bootstrap snapshot lives
+  in `engine/lapping_tax_delta.py` (mirrors `overtake_delta.py`'s
+  live-file-preferred-over-bootstrap pattern); wired into
+  `data/recalibrator.py` as a fourth independent daily recalibration.
+  `lapping_tax()`'s output gained `measured`/`n_samples`, replacing the
+  old unconditional `estimate: True` flag; the UI caption reflects
+  whichever is actually true. Verified end-to-end against live Abu Dhabi
+  2026 data (`measured: true, tax_per_car_s: 0.59`).
+- **`rejoin_map` gained a decision-relevant verdict line**, computed in
+  Python (no LLM) from data already in the pack: names the worst rejoin
+  lap/count and the real measured pass-threshold for that circuit
+  (`engine.overtake_delta.pass_threshold_for`) — "enough for a DRS train
+  unless they find Xs/lap more pace than the cars ahead" — instead of
+  shipping the chart with no write-up.
+- **"The stops, graded" and "prior check" got the condition→cost→rule
+  chain spelled out.** `_grade_stops` (`engine/briefing.py`) now computes
+  a per-stop `explain` string from fields already on each graded stop
+  (pitted lap, tyre age, measured gain, SC/VSC discount when relevant) —
+  no more bare grade with no visible arithmetic. `_prerace_scorecard`
+  gained `baseline_mae`/`vs_baseline`, comparing a race's own projection
+  MAE against this model's own backtested season baseline
+  (`BACKTEST_BASELINE_MAE = 1.48`, refresh after a `backtest_full.py
+  evaluate` re-run) so a reader can tell whether a given race's call was
+  sharper or rougher than usual, not just what the raw number was.
+  Verified against live Abu Dhabi data: `projection_mae 1.78` vs
+  `baseline 1.48` → "rougher than usual" — correctly reflects that this
+  was the race the model missed the actual winner (Verstappen) on, a
+  real, honest confirmation rather than a cosmetic addition.
+  `PACK_VERSION` 17 → 18. 31 new tests across
+  `tests/test_race_charts.py`, `tests/test_lapping_tax_calibration.py`,
+  `tests/test_lapping_tax_delta.py`, `tests/test_briefing_grading.py`,
+  plus `tests/test_recalibrator.py` updated for the fourth calibration.
+
+**Still queued** (not started): the median-lap-reference chart, overtakes
+classified by mechanism, and a UI-wide sample-size/uncertainty sweep — see
+the memory file `f1_strategy_offseason_2026.md` for the up-to-date list.
+
 ### Product / UI
 - [x] Wire `/api/tyre_inventory` into the FP/Race left panel (backend done). Done
       2026-08-17: the panel markup, CSS, and render function already existed but

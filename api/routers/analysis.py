@@ -379,7 +379,8 @@ def race_charts_route(session_key: int):
             "circuit":       session.get("circuit_short_name", ""),
             "total_laps":    total_laps,
             "race_trace":    rc.race_trace(all_laps, stints_by_driver, acronyms, total_laps, team_colours),
-            "rejoin_map":    rc.rejoin_map(all_laps, pit_loss, total_laps),
+            "rejoin_map":    rc.rejoin_map(all_laps, pit_loss, total_laps,
+                                          session.get("circuit_short_name", "")),
             "lapping_tax":   rc.lapping_tax(all_laps, total_laps),
             "decision_page": rc.decision_page(curves, pit_loss, total_laps, field_bl, window),
         }

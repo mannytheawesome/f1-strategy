@@ -509,7 +509,8 @@
          <td>${s.from} → ${s.to}</td><td>${s.old_tyre_age}</td>
          <td>${s.neutralised || ''}</td>
          <td>${s.gain_s > 0 ? '+' : ''}${s.gain_s.toFixed(1)}s</td>
-         <td style="color:${gradeColor(s.grade)}"><b>${s.grade.toUpperCase()}</b></td></tr>`;
+         <td style="color:${gradeColor(s.grade)}"><b>${s.grade.toUpperCase()}</b></td></tr>`
+        + (s.explain ? `<tr><td colspan="7" style="color:#888;font-size:0.9em;padding-top:0">${escapeHTML(s.explain)}</td></tr>` : '');
       const best = sg.slice(0, 5), worst = sg.slice(-5).reverse();
       gCard.innerHTML = `<h2>The stops, graded</h2>
         ${n && n.stops_verdict ? `<p class="verdict-intro">${escapeHTML(n.stops_verdict)}</p>` : ''}
@@ -541,7 +542,8 @@
         ${n && n.prior_check ? `<p class="verdict-intro">${escapeHTML(n.prior_check)}</p>` : ''}
         <div class="meta-row"><span>the lap-0 projection graded against the result · lower MAE = sharper</span></div>
         <div class="meta-row" style="margin-top:6px">
-          <span>projection error: <b>${sc.projection_mae}</b> positions (MAE, ${sc.drivers_scored} cars)</span>
+          <span>projection error: <b>${sc.projection_mae}</b> positions (MAE, ${sc.drivers_scored} cars)
+            ${sc.baseline_mae != null ? ` — ${sc.vs_baseline} (season baseline ${sc.baseline_mae})` : ''}</span>
           <span>winner: ${win.projected} → ${win.actual} ${yn(win.hit)}</span>
           <span>podium: ${pod.hits}/3 (${pod.projected.join('·')} → ${pod.actual.join('·')})</span>
           <span>door/mover calls: ${mv.correct}/${mv.total}</span>
@@ -1510,9 +1512,13 @@
         chartBlock('Gap to the leader — the race trace',
                    'reconstructed from public lap times · coloured dots = tyre change · hover for exact gaps', raceTraceSVG(rc.race_trace)) +
         chartBlock('The rejoin trap — cars you drop behind if you box on lap L',
-                   `a stop costs ~${rc.rejoin_map.pit_loss}s; the peak marks the DRS-train lap`, rejoinSVG(rc.rejoin_map)) +
-        chartBlock('The leader’s lapping tax (estimated)',
-                   'cumulative time bled clearing backmarkers — a traffic-density proxy, not a measured delta', lappingTaxSVG(rc.lapping_tax)) +
+                   `a stop costs ~${rc.rejoin_map.pit_loss}s; the peak marks the DRS-train lap`,
+                   (rc.rejoin_map.verdict ? `<p class="verdict-intro">${escapeHTML(rc.rejoin_map.verdict)}</p>` : '') + rejoinSVG(rc.rejoin_map)) +
+        chartBlock(rc.lapping_tax.measured ? 'The leader’s lapping tax' : 'The leader’s lapping tax (estimated)',
+                   rc.lapping_tax.measured
+                     ? `cumulative time bled clearing backmarkers — ${rc.lapping_tax.tax_per_car_s}s/lap per lapped car, measured from ${rc.lapping_tax.n_samples} real leader-laps (2023-2026)`
+                     : 'cumulative time bled clearing backmarkers — a traffic-density proxy, not a measured delta',
+                   lappingTaxSVG(rc.lapping_tax)) +
         chartBlock('The decision on one page',
                    'measured degradation, the pit window, and the rules', decisionPageHTML(rc.decision_page));
       wireRaceTrace();   // attach the hover crosshair + gap tooltip

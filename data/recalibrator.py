@@ -1,7 +1,8 @@
 """
 Background job that keeps engine/undercut_shift.py's per-circuit numbers,
-engine/restart_delta.py's per-compound numbers, and
-engine/overtake_delta.py's per-circuit numbers current without anyone
+engine/restart_delta.py's per-compound numbers,
+engine/overtake_delta.py's per-circuit numbers, and
+engine/lapping_tax_delta.py's per-car traffic cost current without anyone
 re-running a script by hand.
 
 User asked directly: "automatic recalibration." Before this, the
@@ -33,6 +34,7 @@ def _recalibrate_once() -> None:
     from engine.undercut_calibration import run_incremental_calibration as run_undercut
     from engine.restart_calibration import run_incremental_calibration as run_restart
     from engine.overtake_calibration import run_incremental_calibration as run_overtake
+    from engine.lapping_tax_calibration import run_incremental_calibration as run_lapping_tax
     try:
         run_undercut()
     except Exception:
@@ -44,6 +46,11 @@ def _recalibrate_once() -> None:
                 # must not block the others
     try:
         run_overtake()
+    except Exception:
+        pass   # independent of the other calibrations -- one failing
+                # must not block the others
+    try:
+        run_lapping_tax()
     except Exception:
         pass   # independent of the other calibrations -- one failing
                 # must not block the others
