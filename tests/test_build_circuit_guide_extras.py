@@ -110,6 +110,28 @@ class TestCompletedMeetingsByCircuit:
         assert list(out.keys()) == ["baku"]
         assert out["baku"] == [{"year": 2023, "meeting_key": 1, "race_session_key": 999}]
 
+    def test_cancelled_meeting_is_excluded_even_with_a_real_past_date(self, monkeypatch):
+        # Confirmed real: meeting 1283 (Jeddah, Saudi Arabian GP 2026) is
+        # is_cancelled=True but still carries a genuine past race date_end --
+        # without this filter it passes every other check and produces a
+        # phantom year with no real grid/forecast data behind it.
+        monkeypatch.setattr(bld, "CIRCUITS", {"jeddah": {}})
+
+        def fake_cached_get(cache_key, endpoint, ttl, **kwargs):
+            if endpoint == "meetings":
+                return [{"meeting_name": "Saudi Arabian Grand Prix",
+                         "circuit_short_name": "Jeddah", "meeting_key": 1283,
+                         "is_cancelled": True}]
+            if endpoint == "sessions":
+                return [{"session_type": "Race", "session_key": 999,
+                         "date_end": "2020-01-01T00:00:00+00:00"}]
+            raise AssertionError
+
+        monkeypatch.setattr(bld, "_cached_get", fake_cached_get)
+        monkeypatch.setattr(bld, "YEARS", [2026])
+
+        assert bld._completed_meetings_by_circuit() == {}
+
     def test_race_not_yet_finished_is_excluded(self, monkeypatch):
         monkeypatch.setattr(bld, "CIRCUITS", {"baku": {}})
 

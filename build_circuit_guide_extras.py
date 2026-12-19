@@ -68,6 +68,16 @@ def _completed_meetings_by_circuit() -> dict:
         for m in meetings:
             if "grand prix" not in (m.get("meeting_name") or "").lower():
                 continue
+            if m.get("is_cancelled"):
+                # A cancelled meeting's own "Race" session can still carry a
+                # real, past date_end (the schedule existed before it was
+                # called off) -- without this check it passes every filter
+                # below despite no session ever actually running, producing
+                # a phantom year with empty/garbage grid+forecasts data.
+                # Confirmed real: meeting 1283 (Jeddah, Saudi Arabian GP
+                # 2026) and meeting 1282 (Sakhir, Bahrain GP 2026) are both
+                # cancelled-but-dated this way.
+                continue
             key = _circuit_key(m.get("circuit_short_name"))
             if key not in CIRCUITS:
                 continue
