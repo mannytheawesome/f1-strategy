@@ -342,6 +342,58 @@
     }
   }
 
+  function renderFavourite(tbody, emptyEl, stageEl, favourites) {
+    if (!favourites || !favourites.length) {
+      stageEl.hidden = false;
+      emptyEl.hidden = false;
+      return;
+    }
+    stageEl.hidden = false;
+    const mostRecentYear = Math.max(...favourites.map(f => f.year));
+    // oldest -> newest in the cache; show newest first, matching the
+    // incident log's own "most recent news first" reading order.
+    const rows = [...favourites].sort((a, b) => b.year - a.year);
+    for (const f of rows) {
+      const tr = document.createElement("tr");
+      const isMostRecent = f.year === mostRecentYear;
+      tr.innerHTML = `
+        <td class="yr">${f.year}${isMostRecent ? ' <span class="tl-clean">most recent</span>' : ""}</td>
+        <td>
+          <span class="odds-bar-track"><span class="odds-bar" style="width:${Math.max(4, f.predicted_win_pct)}%"></span></span>
+          <span class="acr">${f.predicted_acronym}</span> ${f.predicted_win_pct}%
+        </td>
+        <td class="acr">${f.actual_acronym}</td>
+        <td class="grid-pos">${f.actual_grid != null ? "P" + f.actual_grid : "—"}</td>
+        <td><span class="hit-tag ${f.hit ? "hit" : "miss"}">${f.hit ? "HIT" : "MISS"}</span></td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderTimeline(container, stageEl, timeline) {
+    if (!timeline || !timeline.length) return;
+    stageEl.hidden = false;
+    const rows = [...timeline].sort((a, b) => b.year - a.year);
+    for (const t of rows) {
+      const row = document.createElement("div");
+      row.className = "tl-row";
+      const segs = (t.events || []).map(e => {
+        const endLap = e.end_lap != null ? e.end_lap : t.total_laps;
+        const left = (e.start_lap / t.total_laps) * 100;
+        const width = Math.max(1, ((endLap - e.start_lap) / t.total_laps) * 100);
+        return `<span class="tl-seg ${TYPE_TAG_CLASS[e.type] || ""}" style="left:${left}%;width:${width}%"></span>`;
+      }).join("");
+      const windText = t.wind_speed_avg != null ? `${t.wind_speed_avg} m/s` : "—";
+      row.innerHTML = `
+        <div class="tl-year">${t.year}</div>
+        <div>
+          <div class="tl-track">${segs}</div>
+          <div class="tl-axis"><span>Lap 1</span><span>Lap ${t.total_laps}</span></div>
+        </div>
+        <div class="tl-wind">${windText}<br><span style="font-size:9px">wind avg</span></div>`;
+      container.appendChild(row);
+    }
+  }
+
   function renderIncidentRows(tbody, incidents) {
     for (const inc of incidents) {
       const tr = document.createElement("tr");
@@ -384,10 +436,14 @@
 
     buildMap($("map"), guide);
 
+    renderFavourite($("favourite-rows"), $("favourite-empty"), $("favourite-stage"), guide.favourites);
+
     renderPitLoss($("pitchart"), guide.pit_loss);
     $("pit-method").innerHTML =
       `Green/SC/VSC figures are circuit- and condition-measured from the live site's own strategy engine. ` +
       `Red flag = 0s is a regulatory fact (free tyre change under red flag), not necessarily something this circuit's own incidents include.`;
+
+    renderTimeline($("timeline-rows"), $("timeline-stage"), guide.timeline);
 
     renderIncidentRows($("incident-rows"), guide.incidents);
 

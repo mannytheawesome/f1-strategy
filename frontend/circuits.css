@@ -134,6 +134,38 @@ h1 em { font-style: normal; color: var(--sc); }
 .pit-bar { height: 100%; border-radius: 2px 0 0 2px; }
 .pit-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
 
+/* "the favourite" -- historical pre-race odds vs the real winner */
+table.history { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.history th {
+  text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint);
+  font-weight: 500; padding: 0 10px 8px; border-bottom: 1px solid var(--line);
+}
+table.history td { padding: 11px 10px; border-bottom: 1px solid var(--line); color: var(--ink-dim); vertical-align: middle; }
+table.history tr:last-child td { border-bottom: none; }
+table.history .yr { font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; font-size: 16px; color: var(--ink); }
+table.history .acr { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--ink); }
+table.history .grid-pos { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+.odds-bar-track { height: 14px; width: 100px; background: var(--panel-2); border-radius: 2px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+.odds-bar { height: 100%; background: var(--accent-dim); border-radius: 2px 0 0 2px; }
+.hit-tag { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; padding: 3px 7px; border-radius: 3px; }
+.hit-tag.hit { background: rgba(79,216,232,.16); color: var(--accent); }
+.hit-tag.miss { background: rgba(139,147,163,.14); color: var(--ink-faint); }
+.odds-empty { color: var(--ink-faint); font-size: 13px; padding: 6px 4px; }
+
+/* "year timeline" -- SC/VSC/red flag windows per real race, by lap */
+.timeline { display: flex; flex-direction: column; gap: 16px; padding: 10px 4px 4px; }
+.tl-row { display: grid; grid-template-columns: 50px 1fr 70px; align-items: center; gap: 14px; }
+.tl-year { font-family: 'Big Shoulders Display', sans-serif; font-weight: 700; font-size: 17px; color: var(--ink); }
+.tl-track { position: relative; height: 20px; background: var(--panel-2); border-radius: 3px; }
+.tl-seg { position: absolute; top: 0; height: 100%; border-radius: 2px; opacity: 0.85; }
+.tl-seg.sc { background: var(--sc); }
+.tl-seg.vsc { background: var(--vsc); }
+.tl-seg.redflag { background: var(--redflag); }
+.tl-axis { display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--ink-faint); margin-top: 3px; }
+.tl-wind { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); text-align: right; }
+.tl-clean { color: var(--ink-faint); font-size: 11px; font-style: italic; }
+
 .log { margin-top: 34px; }
 
 .section-label {

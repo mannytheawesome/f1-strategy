@@ -107,6 +107,15 @@ def evaluate_one(meeting_key: int, race_session_key: int) -> dict | None:
     predicted_podium = {f["driver_number"] for f in
                         sorted(forecasts, key=lambda f: -f["podium_probability"])[:3]}
 
+    # Grid position for the real winner -- already computed inside
+    # build_prerace_data's own `pack["grid"]`, so this is free (no second
+    # API fetch): {acronym: grid_position}, matched back to the winner's
+    # driver number via the same forecasts list.
+    actual_winner_acronym = next((f["acronym"] for f in forecasts
+                                  if f["driver_number"] == actual_winner), None)
+    grid_pos_by_acr = {g["acronym"]: g["position"] for g in pack.get("grid", [])}
+    actual_winner_grid = grid_pos_by_acr.get(actual_winner_acronym)
+
     # MAE only over drivers we both predicted AND who classified in the race.
     errs = [abs(by_num[n]["predicted_position"] - real[n])
             for n in real if n in by_num]
@@ -122,8 +131,8 @@ def evaluate_one(meeting_key: int, race_session_key: int) -> dict | None:
         "meeting_key": meeting_key,
         "predicted_winner_acronym": by_num[predicted_winner]["acronym"],
         "predicted_winner_win_pct": round(by_num[predicted_winner]["win_probability"] * 100, 1),
-        "actual_winner_acronym": next((f["acronym"] for f in forecasts
-                                       if f["driver_number"] == actual_winner), "?"),
+        "actual_winner_acronym": actual_winner_acronym or "?",
+        "actual_winner_grid": actual_winner_grid,
         "actual_winner_predicted_win_pct": round(by_num.get(actual_winner, {}).get("win_probability", 0.0) * 100, 1)
                                            if actual_winner in by_num else None,
         "winner_hit": predicted_winner == actual_winner,
