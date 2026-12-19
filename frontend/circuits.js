@@ -1,8 +1,22 @@
 (() => {
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const TYPE_COLOR = { SC: "var(--sc)", VSC: "var(--vsc)", REDFLAG: "var(--redflag)" };
   const TYPE_LABEL = { SC: "SC", VSC: "VSC", REDFLAG: "RED" };
   const TYPE_TAG_CLASS = { SC: "sc", VSC: "vsc", REDFLAG: "redflag" };
+
+  // The map card is deliberately a light, literal circuit-diagram surface
+  // (matching the reference photo format) inside an otherwise dark page --
+  // colors here are drawn directly, not sourced from the page's dark-theme
+  // CSS custom properties, since those were tuned for a dark background and
+  // would be low-contrast or invisible on this one.
+  const MAP_TRACK = "#15171c";
+  const MAP_LINE = "#2f8fd1";
+  const MAP_BADGE_FILL = "#15171c";
+  const MAP_BADGE_TEXT = "#f4f2ec";
+  const MAP_TEXT_DIM = "#5a5f6b";
+  const MAP_SF = "#15171c";
+  const DRS_COLOR = "#1f9d55";
+  const SPEED_TRAP_COLOR = "#d4268f";
+  const TYPE_COLOR_MAP = { SC: "#b8891f", VSC: "#c06a1f", REDFLAG: "#c23a3a" };
 
   const params = new URLSearchParams(location.search);
   const circuit = (params.get("circuit") || "baku").toLowerCase();
@@ -138,43 +152,138 @@
     return d + " Z";
   }
 
+  function checkeredFlagIcon(cx, cy, size) {
+    const g = el("g", {});
+    const cols = 2, rows = 4, cellW = size / cols, cellH = size / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const dark = (r + c) % 2 === 0;
+        g.appendChild(el("rect", {
+          x: cx - size / 2 + c * cellW, y: cy - size / 2 + r * cellH,
+          width: cellW, height: cellH,
+          fill: dark ? MAP_SF : "#f4f2ec", stroke: MAP_SF, "stroke-width": 0.5,
+        }));
+      }
+    }
+    return g;
+  }
+
+  function directionChevron(x, y, angleRad, size) {
+    return el("path", {
+      d: `M ${-size * 0.4} ${-size * 0.6} L ${size * 0.5} 0 L ${-size * 0.4} ${size * 0.6}`,
+      transform: `translate(${x},${y}) rotate(${angleRad * 180 / Math.PI})`,
+      fill: "none", stroke: MAP_SF, "stroke-width": 2.5,
+      "stroke-linecap": "round", "stroke-linejoin": "round",
+    });
+  }
+
+  // A small leader-line callout box, same visual idea wherever it's used
+  // (DRS zone, speed trap, incident) -- a dot at the real track point, a
+  // line out to a label stacked away from the track so text never sits on
+  // top of the curve itself.
+  function calloutLabel(svg, px, py, labelX, labelY, color, lines, opts) {
+    opts = opts || {};
+    svg.appendChild(el("line", {
+      x1: px, y1: py, x2: labelX, y2: labelY + 6,
+      stroke: color, "stroke-width": 1.5, opacity: 0.85,
+    }));
+    const g = el("g", { transform: `translate(${labelX},${labelY})` });
+    lines.forEach((line, i) => {
+      g.appendChild(el("text", {
+        y: i * (line.size + 4), "font-family": line.mono ? "IBM Plex Mono" : "Big Shoulders Display",
+        "font-weight": line.mono ? 600 : 700, "font-size": line.size, fill: line.color || color,
+      }, line.text));
+    });
+    svg.appendChild(g);
+  }
+
   function buildMap(svg, guide) {
     const [x0, y0, w, h] = guide.view_box;
     svg.setAttribute("viewBox", `${x0} ${y0} ${w} ${h}`);
 
     const d = pathFromPoints(guide.points);
+    // track body (thick, near-black asphalt) + a thin racing-line overlay,
+    // matching the reference photo's literal style -- this card is a light
+    // surface by design, independent of the page's dark theme (see the
+    // MAP_* color constants above).
     svg.appendChild(el("path", {
-      d, fill: "none", stroke: "var(--ink-faint)", "stroke-width": 11,
-      "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0.9,
-    }));
-    svg.appendChild(el("path", {
-      d, fill: "none", stroke: "var(--panel-2)", "stroke-width": 6,
+      d, fill: "none", stroke: MAP_TRACK, "stroke-width": Math.max(w, h) * 0.0135,
       "stroke-linejoin": "round", "stroke-linecap": "round",
     }));
+    svg.appendChild(el("path", {
+      d, fill: "none", stroke: MAP_LINE, "stroke-width": Math.max(w, h) * 0.0016,
+      "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0.85,
+    }));
 
-    // start/finish
+    // start/finish: line, checkered-flag glyph, direction chevrons
     const sf = guide.start_finish;
     if (sf) {
       const g = el("g", {});
-      g.appendChild(el("line", { x1: sf.x1, y1: sf.y1, x2: sf.x2, y2: sf.y2, stroke: "var(--ink)", "stroke-width": 3 }));
-      const t = el("text", { x: sf.label_x, y: sf.label_y, "font-family": "IBM Plex Mono", "font-size": 10, fill: "var(--ink-dim)" }, "START");
-      g.appendChild(t);
+      g.appendChild(el("line", { x1: sf.x1, y1: sf.y1, x2: sf.x2, y2: sf.y2, stroke: MAP_SF, "stroke-width": 5 }));
+      const flagSize = Math.max(w, h) * 0.012;
+      g.appendChild(checkeredFlagIcon((sf.x1 + sf.x2) / 2, (sf.y1 + sf.y2) / 2 - flagSize, flagSize));
+      g.appendChild(el("text", {
+        x: sf.label_x, y: sf.label_y, "font-family": "IBM Plex Mono", "font-weight": 600,
+        "font-size": 12, fill: MAP_SF,
+      }, "START"));
+
+      // direction chevrons point from the line toward Turn 1
+      const turn1 = guide.points.find(p => p[0] === "1");
+      if (turn1) {
+        const mx = (sf.x1 + sf.x2) / 2, my = (sf.y1 + sf.y2) / 2;
+        const dx = turn1[1] - mx, dy = turn1[2] - my;
+        const len = Math.hypot(dx, dy) || 1;
+        const angle = Math.atan2(dy / len, dx / len);
+        const chevronSize = Math.max(w, h) * 0.018;
+        [0.5, 1.0].forEach(mult => {
+          g.appendChild(directionChevron(mx + (dx / len) * 22 * mult, my + (dy / len) * 22 * mult, angle, chevronSize));
+        });
+      }
       svg.appendChild(g);
     }
-
-    // corner numbers
-    const labelsG = el("g", { "font-family": "IBM Plex Mono", "font-size": 10.5, fill: "var(--ink-faint)" });
-    for (const [label, lx, ly] of (guide.corner_labels || [])) {
-      labelsG.appendChild(el("text", { x: lx, y: ly }, label));
-    }
-    svg.appendChild(labelsG);
 
     // highlight ring on the repeat flashpoint, if any
     if (guide.highlight_point) {
       svg.appendChild(el("circle", {
         cx: guide.highlight_point[0], cy: guide.highlight_point[1], r: 30,
-        fill: "var(--sc)", opacity: 0.12,
+        fill: "#c23a3a", opacity: 0.12,
       }));
+    }
+
+    // corner numbers: large black badges with a bold white number, matching
+    // the reference photo's treatment (replacing the old small faint text).
+    const badgeR = Math.max(w, h) * 0.011;
+    for (const [label, lx, ly] of (guide.corner_labels || [])) {
+      const g = el("g", {});
+      g.appendChild(el("circle", { cx: lx, cy: ly, r: badgeR, fill: MAP_BADGE_FILL, stroke: "#ffffff", "stroke-width": 2 }));
+      g.appendChild(el("text", {
+        x: lx, y: ly + badgeR * 0.35, "text-anchor": "middle", "font-family": "IBM Plex Mono",
+        "font-weight": 700, "font-size": badgeR * 0.95, fill: MAP_BADGE_TEXT,
+      }, label));
+      svg.appendChild(g);
+    }
+
+    // DRS detection zones -- a dot at each real detection point, stacked
+    // callouts along the top-right so they don't collide with the incident
+    // stack (top-left) or the track itself.
+    let drsY = 16;
+    const drsZones = guide.drs_zones || [];
+    drsZones.forEach((zone, i) => {
+      const [dx, dy] = zone.detection;
+      svg.appendChild(el("circle", { cx: dx, cy: dy, r: 7, fill: DRS_COLOR, stroke: "#fff", "stroke-width": 2 }));
+      calloutLabel(svg, dx, dy, w - 230, drsY, DRS_COLOR, [
+        { text: drsZones.length > 1 ? `DRS DETECTION ${i + 1}` : "DRS DETECTION", size: 13, mono: true },
+      ]);
+      drsY += 30;
+    });
+
+    // speed trap -- single dot + callout, placed below the DRS stack.
+    if (guide.speed_trap) {
+      const [tx, ty] = guide.speed_trap;
+      svg.appendChild(el("circle", { cx: tx, cy: ty, r: 7, fill: SPEED_TRAP_COLOR, stroke: "#fff", "stroke-width": 2 }));
+      calloutLabel(svg, tx, ty, w - 230, drsY + 10, SPEED_TRAP_COLOR, [
+        { text: "SPEED TRAP", size: 13, mono: true },
+      ]);
     }
 
     // incidents: one marker per unique point, one stacked label per incident.
@@ -192,35 +301,24 @@
       const key = `${px},${py}`;
       if (!seenPoints.has(key)) {
         seenPoints.add(key);
-        const color = TYPE_COLOR[inc.type] || "var(--sc)";
+        const color = TYPE_COLOR_MAP[inc.type] || TYPE_COLOR_MAP.SC;
         if (inc.type === "REDFLAG") {
           svg.appendChild(el("rect", {
             x: px - 8.5, y: py - 8.5, width: 17, height: 17,
-            fill: color, stroke: "var(--ground)", "stroke-width": 2,
+            fill: color, stroke: "#f4f2ec", "stroke-width": 2,
           }));
         } else {
           svg.appendChild(el("circle", {
-            cx: px, cy: py, r: 9, fill: color, stroke: "var(--ground)", "stroke-width": 2,
+            cx: px, cy: py, r: 9, fill: color, stroke: "#f4f2ec", "stroke-width": 2,
           }));
         }
       }
 
-      const color = TYPE_COLOR[inc.type] || "var(--sc)";
-      const labelY = stackY;
-      svg.appendChild(el("line", {
-        x1: px, y1: py, x2: lineEndX, y2: labelY + 6,
-        stroke: color, "stroke-width": 1.5, opacity: 0.85,
-      }));
-
-      const g = el("g", { transform: `translate(${leftX},${labelY})` });
-      g.appendChild(el("text", {
-        "font-family": "Big Shoulders Display", "font-weight": 700, "font-size": 15, fill: color,
-      }, `${inc.year} · ${inc.corner_label}`));
-      g.appendChild(el("text", {
-        y: 16, "font-family": "IBM Plex Sans", "font-size": 10.5, fill: "var(--ink-dim)",
-      }, `${inc.who}, lap ${inc.lap}. ${TYPE_LABEL[inc.type] || inc.type}.`));
-      svg.appendChild(g);
-
+      const color = TYPE_COLOR_MAP[inc.type] || TYPE_COLOR_MAP.SC;
+      calloutLabel(svg, px, py, leftX, stackY, color, [
+        { text: `${inc.year} · ${inc.corner_label}`, size: 15 },
+        { text: `${inc.who}, lap ${inc.lap}. ${TYPE_LABEL[inc.type] || inc.type}.`, size: 10.5, mono: false, color: MAP_TEXT_DIM },
+      ]);
       stackY += rowH;
     }
   }

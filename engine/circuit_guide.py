@@ -40,31 +40,47 @@ CIRCUITS = {
         "location": "Baku, Azerbaijan",
         "corners": 20,
         "length_km": 6.003,
-        "view_box": [0, 0, 1000, 1057],
+        "view_box": [0, 0, 1420, 1800],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
+        # Re-derived 2026-12-18 directly off the official FIA "2025 Baku
+        # Event - Circuit Map" PDF (fia.com) -- the actual per-corner
+        # vector map, not a stylised infographic -- as part of rebuilding
+        # every circuit's map in the new visual format. Corner-number
+        # positions read directly off the PDF's own blue corner labels.
+        # Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 903.3, 201.9), ("1", 940.0, 137.7), ("2", 817.8, 40.0),
-            ("3", 553.6, 359.2), ("4", 597.9, 424.8), ("5", 547.5, 542.4),
-            ("6", 550.6, 577.5), ("7", 567.4, 718.0), ("8", 497.1, 684.4),
-            ("9", 483.4, 696.7), ("10", 468.1, 695.1), ("11", 451.3, 689.0),
-            ("12", 422.3, 670.7), ("13", 320.0, 818.8), ("14", 341.4, 915.0),
-            ("15", 393.3, 1017.3), ("16", 558.2, 1014.3), ("17", 559.8, 916.6),
-            ("18", 590.3, 818.8), ("19", 590.3, 730.2), ("20", 646.8, 620.3),
+            ("SF", 1060.0, 395.0), ("1", 1238.0, 270.0), ("2", 1052.0, 125.0),
+            ("3", 661.0, 630.0), ("4", 755.0, 720.0), ("5", 641.0, 950.0),
+            ("6", 658.0, 990.0), ("7", 543.0, 1270.0), ("8", 424.0, 1159.0),
+            ("9", 411.0, 1185.0), ("10", 384.0, 1198.0), ("11", 361.0, 1193.0),
+            ("12", 313.0, 1174.0), ("13", 174.0, 1374.0), ("14", 197.0, 1527.0),
+            ("15", 238.0, 1663.0), ("16", 498.0, 1680.0), ("17", 564.0, 1549.0),
+            ("18", 567.0, 1365.0), ("19", 589.0, 1278.0), ("20", 678.0, 1057.0),
         ],
-        # Label positions for corner numbers drawn beside the track (not
-        # necessarily == the track point itself, nudged clear of the line).
         "corner_labels": [
-            ["1", 950, 135], ["2", 826, 30], ["3", 520, 352], ["4", 608, 440],
-            ["5", 504, 538], ["6", 558, 595], ["7", 576, 732], ["8", 500, 666],
-            ["9–12", 466, 712], ["13", 296, 815], ["14", 308, 932],
-            ["15", 383, 1036], ["16", 562, 1034], ["17", 568, 908],
-            ["18", 598, 820], ["19", 598, 726], ["20", 656, 614],
+            ["1", 1238, 270], ["2", 1052, 125], ["3", 661, 630], ["4", 755, 720],
+            ["5", 641, 950], ["6", 658, 990], ["7", 543, 1270], ["8", 424, 1159],
+            ["9", 411, 1185], ["10", 384, 1198], ["11", 361, 1193],
+            ["12", 313, 1174], ["13", 174, 1374], ["14", 197, 1527],
+            ["15", 238, 1663], ["16", 498, 1680], ["17", 564, 1549],
+            ["18", 567, 1365], ["19", 589, 1278], ["20", 678, 1057],
         ],
-        "start_finish": {"x1": 887, "y1": 182, "x2": 920, "y2": 222,
-                          "label_x": 925, "label_y": 230},
+        "start_finish": {"x1": 1040, "y1": 375, "x2": 1080, "y2": 415,
+                          "label_x": 960, "label_y": 355},
+        # DRS zones + speed trap per the FIA map's own legend (exact
+        # meter/line callouts, not estimated): Detection1 "SC2 before Turn
+        # 2", Activation1 "54m after Turn 2", Detection2 "On Turn 20",
+        # Activation2 "347m after Turn 20" -- marker dot positions read
+        # directly off the PDF rather than computed from an assumed
+        # straight length. Speed trap "210m after Turn 20", same way.
+        "drs_zones": [
+            {"detection": [1127.0, 138.0], "activation": [1015.0, 148.0]},
+            {"detection": [678.0, 1057.0], "activation": [830.0, 803.0]},
+        ],
+        "speed_trap": [795.0, 897.0],
         # Turn 5 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (3 named incidents, 2023/2025/2026).
-        "highlight_point": [547.5, 542.4],
+        "highlight_point": [641.0, 950.0],
         "headline": "Turn 5 has caused a real, named incident in 3 of the "
                      "last 4 years.",
         "dek": ("Nine real, named incidents since 2018, and the pattern "
@@ -78,39 +94,39 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "1", "corner_label": "Turn 1",
              "who": "Colapinto/Gasly/Norris pile-up", "lap": 36, "type": "SC",
-             "point": [940.0, 137.7],
+             "point": [1238.0, 270.0],
              "source": "formula1.com"},
             {"year": 2026, "corner": "5", "corner_label": "Turn 5",
              "who": "Albon crashes", "lap": 31, "type": "SC",
-             "point": [547.5, 542.4],
+             "point": [641.0, 950.0],
              "source": "gpfans.com"},
             {"year": 2025, "corner": "5", "corner_label": "Turn 5",
              "who": "Piastri crashes", "lap": 1, "type": "SC",
-             "point": [547.5, 542.4],
+             "point": [641.0, 950.0],
              "source": "planetf1.com"},
             {"year": 2024, "corner": "2", "corner_label": "Turn 2",
              "who": "Pérez/Sainz collide", "lap": 50, "type": "VSC",
-             "point": [817.8, 40.0],
+             "point": [1052.0, 125.0],
              "source": "planetf1.com / racefans.net"},
             {"year": 2023, "corner": "5", "corner_label": "Turn 5",
              "who": "de Vries crashes", "lap": 9, "type": "SC",
-             "point": [547.5, 542.4],
+             "point": [641.0, 950.0],
              "source": "formula1.com"},
             {"year": 2022, "corner": "4", "corner_label": "Turn 4",
              "who": "Sainz, hydraulic failure", "lap": 9, "type": "VSC",
-             "point": [597.9, 424.8],
+             "point": [755.0, 720.0],
              "source": "planetf1.com"},
             {"year": 2021, "corner": "straight", "corner_label": "Main straight",
              "who": "Verstappen, tyre failure while leading", "lap": 46,
-             "type": "REDFLAG", "point": [872.5, 252.1],
+             "type": "REDFLAG", "point": [1014.2, 474.4],
              "source": "crash.net"},
             {"year": 2021, "corner": "straight", "corner_label": "Main straight",
              "who": "Stroll, tyre failure", "lap": 30, "type": "SC",
-             "point": [787.9, 390.2],
+             "point": [888.1, 692.9],
              "source": "motorsportmagazine.com"},
             {"year": 2018, "corner": "1", "corner_label": "Turn 1",
              "who": "Verstappen/Ricciardo collide", "lap": 40, "type": "SC",
-             "point": [940.0, 137.7],
+             "point": [1238.0, 270.0],
              "source": "skysports.com / racefans.net"},
         ],
         "incidents_note": ("This isn't every Baku incident since 2016, only "
@@ -126,30 +142,44 @@ CIRCUITS = {
         "location": "Melbourne, Australia",
         "corners": 14,
         "length_km": 5.278,
-        "view_box": [0, 0, 1000, 850],
+        "view_box": [0, 0, 1624, 2296],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Geometry is the CURRENT layout only (raced 2022-2025 onward, post the
-        # 2021 reconfiguration that cut the track from 16 to 14 corners) -- read
-        # directly off the official FIA "2024 Australian Grand Prix - Circuit
-        # Map" PDF (fia.com), gridded and verified, not sketched from memory.
+        # Re-derived 2026-12-18 directly off the official FIA "2026
+        # Melbourne Event - Circuit Map" PDF (fia.com, the current
+        # post-2021, 14-turn layout), as part of rebuilding every circuit's
+        # map in the new visual format. Corner-number positions read
+        # directly off the PDF's own blue corner labels (FIA light-panel
+        # yellow boxes are a different numbering, not used here). Verified
+        # 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 580.4, 619.1), ("1", 476.2, 497.6), ("2", 481.2, 445.5),
-            ("3", 320.0, 249.6), ("4", 369.6, 222.3), ("5", 379.5, 128.0),
-            ("6", 533.3, 40.0), ("7", 563.0, 66.0), ("8", 617.6, 68.5),
-            ("9", 749.0, 517.4), ("10", 808.6, 505.0), ("11", 959.8, 775.3),
-            ("12", 778.8, 800.1), ("13", 811.0, 718.3), ("14", 736.6, 762.9),
+            ("SF", 770.0, 1610.0), ("1", 502.0, 1270.0), ("2", 578.0, 1308.0),
+            ("3", 222.0, 908.0), ("4", 350.0, 850.0), ("5", 380.0, 722.0),
+            ("6", 655.0, 522.0), ("7", 730.0, 628.0), ("8", 903.0, 628.0),
+            ("9", 1056.0, 1420.0), ("10", 1162.0, 1385.0), ("11", 1472.0, 1934.0),
+            ("12", 1212.0, 1988.0), ("13", 1137.0, 1724.0), ("14", 1016.0, 1920.0),
         ],
         "corner_labels": [
-            ["1", 450, 500], ["2", 455, 435], ["3", 290, 250], ["4", 340, 205],
-            ["5", 352, 110], ["6", 533, 15], ["7", 563, 40], ["8", 650, 60],
-            ["9", 720, 540], ["10", 835, 495], ["11", 985, 790], ["12", 778, 828],
-            ["13", 838, 710], ["14", 705, 790],
+            ["1", 502, 1270], ["2", 578, 1308], ["3", 222, 908], ["4", 350, 850],
+            ["5", 380, 722], ["6", 655, 522], ["7", 730, 628], ["8", 903, 628],
+            ["9", 1056, 1420], ["10", 1162, 1385], ["11", 1472, 1934],
+            ["12", 1212, 1988], ["13", 1137, 1724], ["14", 1016, 1920],
         ],
-        "start_finish": {"x1": 563, "y1": 601, "x2": 598, "y2": 637,
-                          "label_x": 605, "label_y": 648},
+        "start_finish": {"x1": 750, "y1": 1590, "x2": 790, "y2": 1630,
+                          "label_x": 690, "label_y": 1660},
+        # DRS: four zones per the FIA map's own legend (two detection
+        # points, each feeding two activation points further round the
+        # lap) -- this page renders the detection dot only, so the two
+        # real detection points are what's stored, each paired with its
+        # nearest following activation point for completeness.
+        "drs_zones": [
+            {"detection": [660.0, 595.0], "activation": [870.0, 895.0]},
+            {"detection": [1145.0, 1790.0], "activation": [1030.0, 1900.0]},
+        ],
+        # Speed trap "120m before T1" per the same legend.
+        "speed_trap": [585.0, 1600.0],
         # Turn 6 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (4 named incidents across 2023/2024/2025x2).
-        "highlight_point": [533.3, 40.0],
+        "highlight_point": [655.0, 522.0],
         "headline": "Turn 6 has caused a real, named incident every year since "
                      "2023 — twice in 2025 alone.",
         "dek": ("Four real, named incidents at the same corner in three years: "
@@ -164,35 +194,35 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "6", "corner_label": "Turn 6",
              "who": "Alonso crashes in gravel", "lap": 34, "type": "SC",
-             "point": [533.3, 40.0],
+             "point": [655.0, 522.0],
              "source": "motorsport.com / planetf1.com"},
             {"year": 2025, "corner": "14", "corner_label": "Turn 14",
              "who": "Sainz crashes behind the SC", "lap": 2, "type": "SC",
-             "point": [736.6, 762.9],
+             "point": [1016.0, 1920.0],
              "source": "formula1.com / racefans.net"},
             {"year": 2025, "corner": "6", "corner_label": "Turn 6",
              "who": "Doohan crashes on lap 1", "lap": 1, "type": "SC",
-             "point": [533.3, 40.0],
+             "point": [655.0, 522.0],
              "source": "formula1.com"},
             {"year": 2024, "corner": "6", "corner_label": "Turn 6",
              "who": "Russell crashes, race finishes under VSC", "lap": 57,
-             "type": "VSC", "point": [533.3, 40.0],
+             "type": "VSC", "point": [655.0, 522.0],
              "source": "motorsport.com / planetf1.com / the-race.com"},
             {"year": 2023, "corner": "2", "corner_label": "Turn 2",
              "who": "Magnussen loses rear-right wheel rim on the wall", "lap": 54,
-             "type": "SC", "point": [481.2, 445.5],
+             "type": "SC", "point": [578.0, 1308.0],
              "source": "formula1.com"},
             {"year": 2023, "corner": "6", "corner_label": "Turn 6",
              "who": "Albon crashes, red flag for debris", "lap": 8, "type": "REDFLAG",
-             "point": [533.3, 40.0],
+             "point": [655.0, 522.0],
              "source": "speedcafe.com"},
             {"year": 2022, "corner": "2", "corner_label": "Turn 2",
              "who": "Verstappen retires, engine fire", "lap": 39, "type": "VSC",
-             "point": [481.2, 445.5],
+             "point": [578.0, 1308.0],
              "source": "motorsport.com / formula1.com"},
             {"year": 2022, "corner": "4", "corner_label": "Turn 4",
              "who": "Vettel spins into the wall on the exit kerb", "lap": 23,
-             "type": "SC", "point": [369.6, 222.3],
+             "type": "SC", "point": [350.0, 850.0],
              "source": "formula1.com"},
         ],
         "incidents_note": ("Restricted to the current 14-turn layout raced "
@@ -214,37 +244,52 @@ CIRCUITS = {
         "location": "Jeddah, Saudi Arabia",
         "corners": 27,
         "length_km": 6.175,
-        "view_box": [0, 0, 1000, 742],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA 2023 Saudi Arabian GP "Event Notes -
-        # Circuit Map" PDF (27 numbered corners), one grid-referenced pixel
-        # reading pass, single coordinate space.
+        # Re-derived 2026-12-18 directly off the official FIA "2025 Jeddah
+        # Event - Circuit Map" PDF (fia.com; the physical layout is
+        # unchanged regardless of the 2026 race's cancellation) as part of
+        # rebuilding every circuit's map in the new visual format.
+        # Corner-number positions read directly off the PDF's own blue
+        # corner labels (FIA light-panel yellow boxes are a different
+        # numbering, not used here). Verified 0 crossings, no degenerate
+        # interior angle.
         "points": [
-            ("SF", 750.1, 504.8), ("1", 676.9, 463.6), ("2", 663.0, 475.1),
-            ("3", 655.0, 432.4), ("4", 572.0, 360.7), ("5", 541.0, 362.8),
-            ("6", 525.2, 321.7), ("7", 494.4, 287.0), ("8", 470.6, 287.0),
-            ("9", 449.6, 256.7), ("10", 460.8, 220.9), ("11", 446.1, 187.3),
-            ("12", 435.7, 157.0), ("13", 320.0, 40.0), ("14", 360.1, 127.8),
-            ("15", 382.8, 180.8), ("16", 399.1, 218.1), ("17", 388.2, 249.1),
-            ("18", 438.7, 314.1), ("19", 489.6, 350.9), ("20", 540.4, 401.8),
-            ("21", 596.9, 431.3), ("22", 655.2, 502.6), ("23", 676.0, 508.4),
-            ("24", 700.2, 532.5), ("25", 726.2, 628.2), ("26", 827.0, 701.9),
-            ("27", 970.0, 697.6),
+            ("SF", 1150.0, 1600.0), ("1", 905.0, 1468.0), ("2", 875.0, 1483.0),
+            ("3", 853.0, 1396.0), ("4", 698.0, 1245.0), ("5", 612.0, 1234.0),
+            ("6", 585.0, 1168.0), ("7", 512.0, 1090.0), ("8", 467.0, 1090.0),
+            ("9", 420.0, 1025.0), ("10", 478.0, 950.0), ("11", 412.0, 875.0),
+            ("12", 408.0, 810.0), ("13", 108.0, 570.0), ("14", 245.0, 745.0),
+            ("15", 288.0, 868.0), ("16", 315.0, 940.0), ("17", 283.0, 1012.0),
+            ("18", 398.0, 1150.0), ("19", 513.0, 1227.0), ("20", 618.0, 1335.0),
+            ("21", 712.0, 1407.0), ("22", 868.0, 1550.0), ("23", 912.0, 1563.0),
+            ("24", 962.0, 1615.0), ("25", 965.0, 1798.0), ("26", 1228.0, 1965.0),
+            ("27", 1508.0, 1965.0),
         ],
         "corner_labels": [
-            ["1", 690, 450], ["2", 645, 495], ["3", 662, 415], ["4", 588, 345],
-            ["5", 522, 348], ["6", 540, 306], ["7", 500, 268], ["8", 452, 278],
-            ["9", 430, 244], ["10", 478, 206], ["11", 428, 176], ["12", 418, 144],
-            ["13", 300, 24], ["14", 378, 116], ["15", 400, 172], ["16", 416, 224],
-            ["17", 368, 258], ["18", 456, 308], ["19", 506, 344], ["20", 556, 396],
-            ["21", 610, 414], ["22", 638, 520], ["23", 692, 492], ["24", 716, 548],
-            ["25", 742, 624], ["26", 824, 720], ["27", 984, 680],
+            ["1", 905, 1468], ["2", 875, 1483], ["3", 853, 1396], ["4", 698, 1245],
+            ["5", 612, 1234], ["6", 585, 1168], ["7", 512, 1090], ["8", 467, 1090],
+            ["9", 420, 1025], ["10", 478, 950], ["11", 412, 875], ["12", 408, 810],
+            ["13", 108, 570], ["14", 245, 745], ["15", 288, 868], ["16", 315, 940],
+            ["17", 283, 1012], ["18", 398, 1150], ["19", 513, 1227], ["20", 618, 1335],
+            ["21", 712, 1407], ["22", 868, 1550], ["23", 912, 1563], ["24", 962, 1615],
+            ["25", 965, 1798], ["26", 1228, 1965], ["27", 1508, 1965],
         ],
-        "start_finish": {"x1": 735, "y1": 488, "x2": 765, "y2": 522,
-                          "label_x": 800, "label_y": 555},
+        "start_finish": {"x1": 1130, "y1": 1580, "x2": 1170, "y2": 1620,
+                          "label_x": 1070, "label_y": 1550},
+        # DRS: three zones per the FIA map's own legend, detection/
+        # activation points read directly off the PDF's own marked dots
+        # (not computed from an assumed straight length). Speed trap
+        # "200m before Turn 27", same way.
+        "drs_zones": [
+            {"detection": [220.0, 1052.0], "activation": [575.0, 1205.0]},
+            {"detection": [835.0, 1492.0], "activation": [960.0, 1730.0]},
+            {"detection": [1470.0, 1880.0], "activation": [1385.0, 1790.0]},
+        ],
+        "speed_trap": [1328.0, 1995.0],
         # Turn 22 is drawn as a highlighted ring -- the repeat flashpoint
         # (Schumacher 2021, Stroll 2024, both spinning into the Turn 23 wall).
-        "highlight_point": [655.2, 502.6],
+        "highlight_point": [868.0, 1550.0],
         "headline": "Turn 22 has bitten a car in 2 of Jeddah's 5 races run so "
                      "far — both times spinning straight into the Turn 23 wall.",
         "dek": ("Every single Jeddah race held since its 2021 debut has needed "
@@ -259,27 +304,27 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "4", "corner_label": "Turn 4",
              "who": "Gasly/Tsunoda collide, Gasly out on the spot", "lap": 1,
-             "type": "SC", "point": [572.0, 360.7],
+             "type": "SC", "point": [698.0, 1245.0],
              "source": "autosport.com / formula1.com"},
             {"year": 2024, "corner": "22", "corner_label": "Turn 22",
              "who": "Stroll crashes, into the Turn 23 wall", "lap": 6,
-             "type": "SC", "point": [655.2, 502.6],
+             "type": "SC", "point": [868.0, 1550.0],
              "source": "formula1.com / gpfans.com"},
             {"year": 2023, "corner": "13", "corner_label": "Turn 13",
              "who": "Stroll stops with an engine issue", "lap": 18,
-             "type": "SC", "point": [320.0, 40.0],
+             "type": "SC", "point": [108.0, 570.0],
              "source": "formula1.com / sportskeeda.com"},
             {"year": 2022, "corner": "27", "corner_label": "Turn 27",
              "who": "Latifi crashes", "lap": 17, "type": "SC",
-             "point": [970.0, 697.6],
+             "point": [1508.0, 1965.0],
              "source": "lightsoutblog.com / gpblog.com"},
             {"year": 2021, "corner": "22", "corner_label": "Turn 22",
              "who": "Schumacher crashes, into the Turn 23 wall", "lap": 10,
-             "type": "REDFLAG", "point": [655.2, 502.6],
+             "type": "REDFLAG", "point": [868.0, 1550.0],
              "source": "formula1.com / planetf1.com"},
             {"year": 2021, "corner": "3", "corner_label": "Turn 3",
              "who": "Perez/Leclerc contact triggers Russell/Mazepin crash",
-             "lap": 15, "type": "REDFLAG", "point": [655.0, 432.4],
+             "lap": 15, "type": "REDFLAG", "point": [853.0, 1396.0],
              "source": "racefans.net / formula1.com"},
         ],
         "incidents_note": ("This isn't every Jeddah caution since 2021 — a "
@@ -299,30 +344,45 @@ CIRCUITS = {
         "location": "Sakhir, Bahrain",
         "corners": 15,
         "length_km": 5.412,
-        "view_box": [0, 0, 1000, 960],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read off the official FIA "2022 Bahrain" circuit-map PDF (the
-        # standard Grand Prix layout, not the Outer/Endurance configs).
+        # Re-derived 2026-12-18 directly off the official FIA "2025 Sakhir
+        # Event - Circuit Map v4" PDF (fia.com; the standard Grand Prix
+        # layout, not the Outer/Endurance configs) as part of rebuilding
+        # every circuit's map in the new visual format. Corner-number
+        # positions read directly off the PDF's own blue corner labels.
+        # Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 348.5, 580.0), ("1", 438.5, 40.0), ("2", 489.5, 92.5),
-            ("3", 570.5, 71.5), ("4", 962.0, 202.0), ("5", 806.0, 328.0),
-            ("6", 773.0, 394.0), ("7", 716.0, 382.0), ("8", 572.0, 481.0),
-            ("9", 641.0, 241.0), ("10", 575.0, 186.4), ("11", 512.0, 715.0),
-            ("12", 722.0, 571.0), ("13", 857.0, 697.0), ("14", 333.5, 911.5),
-            ("15", 320.0, 860.5),
+            ("SF", 290.0, 1270.0), ("1", 430.0, 545.0), ("2", 525.0, 615.0),
+            ("3", 665.0, 580.0), ("4", 1310.0, 790.0), ("5", 1120.0, 900.0),
+            ("6", 990.0, 1110.0), ("7", 870.0, 1090.0), ("8", 640.0, 1265.0),
+            ("9", 720.0, 845.0), ("10", 655.0, 750.0), ("11", 580.0, 1610.0),
+            ("12", 1000.0, 1340.0), ("13", 1160.0, 1565.0), ("14", 270.0, 2040.0),
+            ("15", 255.0, 1945.0),
         ],
         "corner_labels": [
-            ["1", 439, 22], ["2", 500, 80], ["3", 580, 52], ["4", 974, 200],
-            ["5", 818, 318], ["6", 785, 407], ["7", 698, 368], ["8", 538, 497],
-            ["9", 653, 233], ["10", 543, 173], ["11", 478, 732],
-            ["12", 734, 563], ["13", 869, 693], ["14", 298, 937],
-            ["15", 268, 853],
+            ["1", 430, 545], ["2", 525, 615], ["3", 665, 580], ["4", 1310, 790],
+            ["5", 1120, 900], ["6", 990, 1110], ["7", 870, 1090], ["8", 640, 1265],
+            ["9", 720, 845], ["10", 655, 750], ["11", 580, 1610],
+            ["12", 1000, 1340], ["13", 1160, 1565], ["14", 270, 2040],
+            ["15", 255, 1945],
         ],
-        "start_finish": {"x1": 333, "y1": 578, "x2": 364, "y2": 582,
-                          "label_x": 372, "label_y": 590},
+        "start_finish": {"x1": 270, "y1": 1250, "x2": 310, "y2": 1290,
+                          "label_x": 330, "label_y": 1310},
+        # DRS: three zones per the FIA map's own legend (v4: Activation3
+        # relabelled 250m after T15, from 170m in earlier versions -- "the
+        # activation point itself did not move," per the FIA's own note),
+        # marker positions read directly off the PDF. Speed trap "158m
+        # before Turn 1", same way.
+        "drs_zones": [
+            {"detection": [420.0, 598.0], "activation": [705.0, 618.0]},
+            {"detection": [720.0, 890.0], "activation": [625.0, 820.0]},
+            {"detection": [430.0, 1945.0], "activation": [275.0, 1500.0]},
+        ],
+        "speed_trap": [400.0, 730.0],
         # Turn 1 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (3 named Safety Cars across 3 different eras).
-        "highlight_point": [438.5, 40.0],
+        "highlight_point": [430.0, 545.0],
         "headline": "Turn 1 has triggered a real, named Safety Car in "
                      "three separate eras — 2014, 2022 and 2025.",
         "dek": ("Eight real, named incidents since 2007, and the clearest "
@@ -338,35 +398,35 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "1", "corner_label": "Turn 1",
              "who": "Tsunoda/Sainz collide", "lap": 32, "type": "SC",
-             "point": [438.5, 40.0],
+             "point": [430.0, 545.0],
              "source": "formula1.com / racefans.net"},
             {"year": 2023, "corner": "13", "corner_label": "Turn 13",
              "who": "Leclerc, engine failure", "lap": 41, "type": "VSC",
-             "point": [857.0, 697.0],
+             "point": [1160.0, 1565.0],
              "source": "formula1.com"},
             {"year": 2022, "corner": "1", "corner_label": "Turn 1",
              "who": "Gasly, electrical fire", "lap": 46, "type": "SC",
-             "point": [438.5, 40.0],
+             "point": [430.0, 545.0],
              "source": "planetf1.com / gpfans.com"},
             {"year": 2020, "corner": "10", "corner_label": "Turn 10",
              "who": "Pérez, engine fire while leading", "lap": 54,
-             "type": "SC", "point": [575.0, 186.4],
+             "type": "SC", "point": [655.0, 750.0],
              "source": "formula1.com"},
             {"year": 2020, "corner": "8", "corner_label": "Turn 8",
              "who": "Stroll flipped by Kvyat", "lap": 3, "type": "SC",
-             "point": [572.0, 481.0],
+             "point": [640.0, 1265.0],
              "source": "formula1.com / motorsportmagazine.com"},
             {"year": 2020, "corner": "3", "corner_label": "Turn 3",
              "who": "Grosjean crashes, fireball", "lap": 1,
-             "type": "REDFLAG", "point": [570.5, 71.5],
+             "type": "REDFLAG", "point": [665.0, 580.0],
              "source": "formula1.com / espn.com"},
             {"year": 2014, "corner": "1", "corner_label": "Turn 1",
              "who": "Maldonado flips into Gutiérrez", "lap": 41,
-             "type": "SC", "point": [438.5, 40.0],
+             "type": "SC", "point": [430.0, 545.0],
              "source": "formula1.com / crash.net"},
             {"year": 2007, "corner": "4", "corner_label": "Turn 4",
              "who": "Sutil/Button/Speed collide", "lap": 1, "type": "SC",
-             "point": [962.0, 202.0],
+             "point": [1310.0, 790.0],
              "source": "autosport.com"},
         ],
         "incidents_note": ("This isn't every Bahrain incident since 2007, "
@@ -392,36 +452,48 @@ CIRCUITS = {
         "location": "Suzuka, Japan",
         "corners": 18,
         "length_km": 5.807,
-        "view_box": [0, 0, 1000, 1406],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read off the official FIA Japanese GP circuit-map PDF. Suzuka is a
+        # Re-derived 2026-12-18 directly off the official FIA "2024
+        # Japanese Grand Prix - Event Notes - Circuit Map" PDF (fia.com;
+        # layout unchanged since) as part of rebuilding every circuit's
+        # map in the new visual format. Corner-number positions read
+        # directly off the PDF's own blue corner labels. Suzuka is a
         # genuine figure-8 -- the track crosses itself once via a real
-        # overpass (segment 9->10 crosses 14->15) -- that single crossing is
-        # a real track feature, not a data bug; verified algebraically that
-        # it's the ONLY crossing (an earlier pass had 2 extra spurious ones
-        # from a misread hairpin cluster, fixed and re-checked).
+        # overpass (segment 9->10 crosses 14->15) -- that single crossing
+        # is a real track feature, not a data bug, and the new points
+        # preserve it exactly (verified via check_circuit_geometry.py,
+        # same documented exception as before).
         "points": [
-            ("SF", 960.0, 853.5), ("1", 925.3, 1321.2), ("2", 823.1, 1365.5),
-            ("3", 798.1, 1174.7), ("4", 790.4, 1107.2), ("5", 801.9, 1016.6),
-            ("6", 771.1, 922.1), ("7", 785.3, 772.5), ("8", 562.9, 748.6),
-            ("9", 460.7, 650.3), ("10", 599.5, 498.0), ("11", 643.9, 404.7),
-            ("12", 487.7, 411.3), ("13", 360.5, 89.3), ("14", 320.0, 40.0),
-            ("15", 561.0, 633.0), ("16", 818.1, 642.6), ("17", 818.1, 700.4),
-            ("18", 922.2, 729.3),
+            ("SF", 1290.0, 1540.0), ("1", 1280.0, 1970.0), ("2", 1145.0, 2040.0),
+            ("3", 1120.0, 1870.0), ("4", 1065.0, 1740.0), ("5", 1095.0, 1625.0),
+            ("6", 1070.0, 1540.0), ("7", 1095.0, 1360.0), ("8", 800.0, 1310.0),
+            ("9", 710.0, 1240.0), ("10", 855.0, 1050.0), ("11", 905.0, 965.0),
+            ("12", 725.0, 965.0), ("13", 560.0, 590.0), ("14", 480.0, 500.0),
+            ("15", 805.0, 1210.0), ("16", 1125.0, 1225.0), ("17", 1125.0, 1275.0),
+            ("18", 1240.0, 1290.0),
         ],
         "corner_labels": [
-            ["1", 940, 1300], ["2", 826, 1352], ["3", 820, 1140],
-            ["4", 812, 1075], ["5", 826, 988], ["6", 794, 896],
-            ["7", 808, 750], ["8", 573, 752], ["9", 432, 650],
-            ["10", 617, 489], ["11", 661, 397], ["12", 458, 404],
-            ["13", 378, 84], ["14", 298, 24], ["15", 535, 641],
-            ["16", 822, 608], ["17", 840, 686], ["18", 941, 703],
+            ["1", 1280, 1970], ["2", 1145, 2040], ["3", 1120, 1870],
+            ["4", 1065, 1740], ["5", 1095, 1625], ["6", 1070, 1540],
+            ["7", 1095, 1360], ["8", 800, 1310], ["9", 710, 1240],
+            ["10", 855, 1050], ["11", 905, 965], ["12", 725, 965],
+            ["13", 560, 590], ["14", 480, 500], ["15", 805, 1210],
+            ["16", 1125, 1225], ["17", 1125, 1275], ["18", 1240, 1290],
         ],
-        "start_finish": {"x1": 944, "y1": 834, "x2": 978, "y2": 873,
-                          "label_x": 900, "label_y": 820},
+        "start_finish": {"x1": 1270, "y1": 1520, "x2": 1310, "y2": 1560,
+                          "label_x": 1200, "label_y": 1500},
+        # DRS: one zone per the FIA map's own legend ("Detection 40m after
+        # Turn 15", "Activation 100m before control line"), marker
+        # positions read directly off the PDF. Speed trap "70m after Turn
+        # 15", same way.
+        "drs_zones": [
+            {"detection": [850.0, 1160.0], "activation": [1250.0, 1355.0]},
+        ],
+        "speed_trap": [860.0, 1195.0],
         # Turn 1 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (3 named Safety Cars, 2010/2012/2023).
-        "highlight_point": [925.3, 1321.2],
+        "highlight_point": [1280.0, 1970.0],
         "headline": "Turn 1 has triggered a real, named Safety Car in 3 "
                      "separate years.",
         "dek": ("Nine real, named incidents since 2005, and the clearest "
@@ -437,39 +509,39 @@ CIRCUITS = {
         "incidents": [
             {"year": 2023, "corner": "1", "corner_label": "Turn 1",
              "who": "Pérez/Hamilton collide (Sargeant/Bottas also tangle)",
-             "lap": 1, "type": "SC", "point": [925.3, 1321.2],
+             "lap": 1, "type": "SC", "point": [1280.0, 1970.0],
              "source": "espn.com"},
             {"year": 2012, "corner": "1", "corner_label": "Turn 1",
              "who": "Alonso spins after contact with Räikkönen", "lap": 1,
-             "type": "SC", "point": [925.3, 1321.2],
+             "type": "SC", "point": [1280.0, 1970.0],
              "source": "crash.net"},
             {"year": 2010, "corner": "1", "corner_label": "Turn 1",
              "who": "Massa/Liuzzi collide", "lap": 1, "type": "SC",
-             "point": [925.3, 1321.2],
+             "point": [1280.0, 1970.0],
              "source": "autosport.com"},
             {"year": 2024, "corner": "3", "corner_label": "Turn 3",
              "who": "Ricciardo/Albon collide entering the Esses", "lap": 1,
-             "type": "REDFLAG", "point": [798.1, 1174.7],
+             "type": "REDFLAG", "point": [1120.0, 1870.0],
              "source": "planetf1.com"},
             {"year": 2014, "corner": "7", "corner_label": "Turn 7 (Dunlop Curve)",
              "who": "Bianchi crashes into recovery vehicle (recovering Sutil's car)",
-             "lap": 43, "type": "REDFLAG", "point": [785.3, 772.5],
+             "lap": 43, "type": "REDFLAG", "point": [1095.0, 1360.0],
              "source": "motorsport.com"},
             {"year": 2023, "corner": "11", "corner_label": "Turn 11 (Hairpin)",
              "who": "Pérez/Magnussen collide", "lap": 12, "type": "VSC",
-             "point": [643.9, 404.7],
+             "point": [905.0, 965.0],
              "source": "racefans.net"},
             {"year": 2022, "corner": "12", "corner_label": "Turn 12",
              "who": "Sainz crashes in heavy rain", "lap": 1, "type": "REDFLAG",
-             "point": [487.7, 411.3],
+             "point": [725.0, 965.0],
              "source": "formula1.com"},
             {"year": 2009, "corner": "15", "corner_label": "Turn 15 (130R)",
              "who": "Alguersuari crashes", "lap": 44, "type": "SC",
-             "point": [561.0, 633.0],
+             "point": [805.0, 1210.0],
              "source": "racefans.net"},
             {"year": 2005, "corner": "18", "corner_label": "Turn 18 (final corner)",
              "who": "Montoya crashes exiting the final corner", "lap": 2,
-             "type": "SC", "point": [922.2, 729.3],
+             "type": "SC", "point": [1240.0, 1290.0],
              "source": "planetf1.com"},
         ],
         "incidents_note": ("This isn't every Suzuka incident on record, only "
@@ -490,33 +562,46 @@ CIRCUITS = {
         "location": "Shanghai, China",
         "corners": 16,
         "length_km": 5.451,
-        "view_box": [0, 0, 1000, 664],
+        "view_box": [0, 0, 1654, 2000],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read off the official FIA circuit-map PDF. An earlier pass grabbed
-        # corner 12's LABEL TEXT position instead of its track apex (the
-        # label sits ~150px away from the actual corner there), which
-        # produced a self-intersecting 11-12-13 cluster -- re-derived by
-        # isolating the track-fill pixels directly (not label text) and
-        # verified with an exact segment-intersection check: 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2024 Chinese
+        # Grand Prix - Event Notes - Circuit Map" PDF (fia.com) as part of
+        # rebuilding every circuit's map in the new visual format.
+        # Corner-number positions read directly off the PDF's own blue
+        # corner labels -- carefully distinguished from the separate
+        # yellow FIA-light-panel numbering, which shares some digits (a
+        # yellow "16" sits on the back straight, nowhere near the real
+        # blue Turn 16 near the pit-lane merge; conflating the two was
+        # exactly the earlier bug class flagged in this file's own prior
+        # history). Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 685.5, 467.9), ("1", 390.6, 561.0), ("2", 385.5, 458.7),
-            ("3", 450.7, 535.1), ("4", 476.8, 468.1), ("5", 347.6, 360.4),
-            ("6", 320.0, 212.4), ("7", 486.8, 367.1), ("8", 597.6, 307.2),
-            ("9", 666.9, 370.6), ("10", 725.8, 317.6), ("11", 581.1, 114.1),
-            ("12", 560.3, 107.8), ("13", 551.9, 40.0), ("14", 970.0, 623.6),
-            ("15", 915.1, 608.6), ("16", 843.3, 453.1),
+            ("SF", 875.0, 1545.0), ("1", 265.0, 1600.0), ("2", 290.0, 1465.0),
+            ("3", 360.0, 1585.0), ("4", 440.0, 1405.0), ("5", 220.0, 1240.0),
+            ("6", 125.0, 892.0), ("7", 485.0, 1230.0), ("8", 710.0, 1088.0),
+            ("9", 848.0, 1170.0), ("10", 897.0, 1103.0), ("11", 660.0, 691.0),
+            ("12", 605.0, 675.0), ("13", 603.0, 512.0), ("14", 1475.0, 1745.0),
+            ("15", 1370.0, 1710.0), ("16", 1205.0, 1465.0),
         ],
         "corner_labels": [
-            ["1", 375, 577], ["2", 365, 468], ["3", 437, 552], ["4", 460, 483],
-            ["5", 326, 359], ["6", 301, 201], ["7", 465, 366], ["8", 602, 287],
-            ["9", 689, 370], ["10", 746, 310], ["11", 603, 108], ["12", 538, 102],
-            ["13", 537, 18], ["14", 988, 636], ["15", 933, 622], ["16", 864, 460],
+            ["1", 265, 1600], ["2", 290, 1465], ["3", 360, 1585], ["4", 440, 1405],
+            ["5", 220, 1240], ["6", 125, 892], ["7", 485, 1230], ["8", 710, 1088],
+            ["9", 848, 1170], ["10", 897, 1103], ["11", 660, 691], ["12", 605, 675],
+            ["13", 603, 512], ["14", 1475, 1745], ["15", 1370, 1710], ["16", 1205, 1465],
         ],
-        "start_finish": {"x1": 681, "y1": 459, "x2": 690, "y2": 498,
-                          "label_x": 706, "label_y": 516},
+        "start_finish": {"x1": 860, "y1": 1525, "x2": 900, "y2": 1565,
+                          "label_x": 800, "label_y": 1500},
+        # DRS: two zones per the FIA map's own legend ("Detection1 on Turn
+        # 12", "Activation1 450m after Turn 13", "Detection2 35m before
+        # Turn 16", "Activation2 98m after Turn 16"), marker positions read
+        # directly off the PDF. Speed trap "240m before Turn 14", same way.
+        "drs_zones": [
+            {"detection": [605.0, 675.0], "activation": [1028.0, 1012.0]},
+            {"detection": [1222.0, 1450.0], "activation": [1088.0, 1453.0]},
+        ],
+        "speed_trap": [1347.0, 1480.0],
         # Turn 6 is drawn as a highlighted ring -- the repeat flashpoint
         # (three named incidents across three different eras: 2010/2019/2024).
-        "highlight_point": [320.0, 212.4],
+        "highlight_point": [125.0, 892.0],
         "headline": "Turn 6 has triggered a Safety Car or VSC in three "
                      "different decades — 2010, 2019 and 2024.",
         "dek": ("Nine real, named incidents since 2005, and the pattern is "
@@ -532,39 +617,39 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "1", "corner_label": "Turn 1",
              "who": "Stroll spins, car stranded", "lap": 10, "type": "SC",
-             "point": [390.6, 561.0],
+             "point": [265.0, 1600.0],
              "source": "racingnews365.com / coffeecornermotorsport.com"},
             {"year": 2024, "corner": "6", "corner_label": "Turn 6",
              "who": "Magnussen collides with Tsunoda", "lap": 27, "type": "SC",
-             "point": [320.0, 212.4],
+             "point": [125.0, 892.0],
              "source": "formula1.com / motorsport.com"},
             {"year": 2024, "corner": "11", "corner_label": "Turn 11",
              "who": "Bottas retires, power unit", "lap": 22, "type": "VSC",
-             "point": [581.1, 114.1],
+             "point": [660.0, 691.0],
              "source": "racefans.net"},
             {"year": 2019, "corner": "6", "corner_label": "Turn 6",
              "who": "Kvyat/Sainz/Norris collide", "lap": 1, "type": "VSC",
-             "point": [320.0, 212.4],
+             "point": [125.0, 892.0],
              "source": "motorsportmagazine.com"},
             {"year": 2018, "corner": "14", "corner_label": "Turn 14",
              "who": "Gasly/Hartley (Toro Rosso teammates) collide", "lap": 30,
-             "type": "SC", "point": [970.0, 623.6],
+             "type": "SC", "point": [1475.0, 1745.0],
              "source": "motorsport.com / espn.com"},
             {"year": 2017, "corner": "10", "corner_label": "Turn 10",
              "who": "Stroll/Pérez collide", "lap": 1, "type": "VSC",
-             "point": [725.8, 317.6],
+             "point": [897.0, 1103.0],
              "source": "racefans.net"},
             {"year": 2010, "corner": "6", "corner_label": "Turn 6",
              "who": "Liuzzi spins into Kobayashi and Buemi", "lap": 1,
-             "type": "SC", "point": [320.0, 212.4],
+             "type": "SC", "point": [125.0, 892.0],
              "source": "en.wikipedia.org / thecheckeredflag.co.uk"},
             {"year": 2005, "corner": "13", "corner_label": "Turn 13",
              "who": "Karthikeyan crashes heavily", "lap": 29, "type": "SC",
-             "point": [551.9, 40.0],
+             "point": [603.0, 512.0],
              "source": "crash.net / grandprix.com"},
             {"year": 2005, "corner": "10", "corner_label": "Turn 10",
              "who": "Montoya hits loose drain cover, retires", "lap": 18,
-             "type": "SC", "point": [725.8, 317.6],
+             "type": "SC", "point": [897.0, 1103.0],
              "source": "grandprix.com"},
         ],
         "incidents_note": ("This isn't every Chinese GP incident since 2004, "
@@ -590,38 +675,47 @@ CIRCUITS = {
         "location": "Montmeló, Spain",
         "corners": 14,
         "length_km": 4.657,
-        "view_box": [0, 0, 1000, 875],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
         # Geometry is the CURRENT layout only (raced 2023 onward, post the
         # reconfiguration that removed the old final chicane before the pit
         # straight, turning the last corner into a fast sweeper -- 14
-        # numbered corners, down from 16). Read directly off the official
-        # FIA "2024 Barcelona Event - Circuit Map" PDF: corner-number
-        # glyphs isolated by exact pixel color (pure blue, distinct from
-        # the yellow/red FIA Marshal Light numbers sharing the same
-        # digits), each snapped to the nearest track-centerline pixel
-        # rather than used at the label's own position -- the fix applied
-        # after Shanghai/Suzuka's spurious self-intersections. Verified 0
-        # crossings via check_crossings.py.
+        # numbered corners, down from 16). Re-derived 2026-12-18 directly
+        # off the official FIA "2026 Barcelona Event - Circuit Map" PDF
+        # (fia.com; 4.657km centreline, matching this entry exactly) as
+        # part of rebuilding every circuit's map in the new visual format.
+        # Corner-number positions read directly off the PDF's own blue
+        # corner labels, distinguished from the separate yellow FIA-light-
+        # panel numbering. Verified 0 crossings, no degenerate interior
+        # angle.
         "points": [
-            ("SF", 821.3, 391.6), ("1", 541.6, 816.1), ("2", 484.1, 788.9),
-            ("3", 320.0, 831.1), ("4", 449.7, 522.8), ("5", 407.5, 717.3),
-            ("6", 554.0, 699.9), ("7", 617.6, 593.3), ("8", 565.0, 551.7),
-            ("9", 518.5, 373.1), ("10", 862.9, 173.2), ("11", 772.5, 160.5),
-            ("12", 693.9, 179.0), ("13", 795.9, 40.0), ("14", 960.0, 158.8),
+            ("SF", 1125.0, 1095.0), ("1", 615.0, 1948.0), ("2", 490.0, 1848.0),
+            ("3", 165.0, 1962.0), ("4", 380.0, 1353.0), ("5", 380.0, 1770.0),
+            ("6", 655.0, 1730.0), ("7", 790.0, 1490.0), ("8", 630.0, 1450.0),
+            ("9", 545.0, 1185.0), ("10", 1180.0, 765.0), ("11", 1040.0, 745.0),
+            ("12", 865.0, 755.0), ("13", 1055.0, 470.0), ("14", 1355.0, 730.0),
         ],
         "corner_labels": [
-            ["1", 536, 841], ["2", 474, 813], ["3", 308, 851], ["4", 425, 531],
-            ["5", 391, 737], ["6", 547, 725], ["7", 616, 619], ["8", 550, 573],
-            ["9", 499, 356], ["10", 879, 153], ["11", 784, 137], ["12", 700, 154],
-            ["13", 806, 16], ["14", 979, 141],
+            ["1", 615, 1948], ["2", 490, 1848], ["3", 165, 1962], ["4", 380, 1353],
+            ["5", 380, 1770], ["6", 655, 1730], ["7", 790, 1490], ["8", 630, 1450],
+            ["9", 545, 1185], ["10", 1180, 765], ["11", 1040, 745], ["12", 865, 755],
+            ["13", 1055, 470], ["14", 1355, 730],
         ],
-        "start_finish": {"x1": 808.7, "y1": 374.1, "x2": 833.9, "y2": 409.1,
-                          "label_x": 853, "label_y": 412},
+        "start_finish": {"x1": 1105, "y1": 1075, "x2": 1145, "y2": 1115,
+                          "label_x": 1165, "label_y": 1120},
+        # DRS: two zones per the FIA map's own legend ("Detection1 85m
+        # after T8", "Detection2 entry T14", "Activation1 40m after T9",
+        # "Activation2 45m after T14"), marker positions read directly off
+        # the PDF. Speed trap "220m before Turn 1", same way.
+        "drs_zones": [
+            {"detection": [590.0, 1340.0], "activation": [680.0, 1105.0]},
+            {"detection": [1355.0, 730.0], "activation": [1285.0, 845.0]},
+        ],
+        "speed_trap": [750.0, 1660.0],
         # Turn 10 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (2 named Safety Cars, 2021 and 2025, both mechanical
         # failures into the same gravel trap).
-        "highlight_point": [862.9, 173.2],
+        "highlight_point": [1180.0, 765.0],
         "headline": "Turn 10 has ended a Grand Prix early twice in the last "
                      "five years — both times the same failure, a car "
                      "stranded in the gravel trap on the run out of the back "
@@ -641,27 +735,27 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "9", "corner_label": "Turn 9",
              "who": "Alonso retires, battery/technical failure", "lap": 41,
-             "type": "VSC", "point": [518.5, 373.1],
+             "type": "VSC", "point": [545.0, 1185.0],
              "source": "formula1.com / honda.racing"},
             {"year": 2026, "corner": "2", "corner_label": "Turn 2",
              "who": "Leclerc retires, hydraulic/power-steering failure",
-             "lap": 63, "type": "VSC", "point": [484.1, 788.9],
+             "lap": 63, "type": "VSC", "point": [490.0, 1848.0],
              "source": "formula1.com / racingnews365.com / crash.net"},
             {"year": 2025, "corner": "10", "corner_label": "Turn 10",
              "who": "Antonelli retires, mechanical failure", "lap": 55,
-             "type": "SC", "point": [862.9, 173.2],
+             "type": "SC", "point": [1180.0, 765.0],
              "source": "en.wikipedia.org / formula1.com"},
             {"year": 2021, "corner": "10", "corner_label": "Turn 10",
              "who": "Tsunoda retires, engine failure", "lap": 8, "type": "SC",
-             "point": [862.9, 173.2],
+             "point": [1180.0, 765.0],
              "source": "lightsoutblog.com"},
             {"year": 2017, "corner": "1", "corner_label": "Turn 1",
              "who": "Vandoorne/Massa collide", "lap": 34, "type": "VSC",
-             "point": [541.6, 816.1],
+             "point": [615.0, 1948.0],
              "source": "lightsoutblog.com"},
             {"year": 2016, "corner": "3", "corner_label": "Turn 3",
              "who": "Rosberg/Hamilton collide (Mercedes teammates, lap 1)",
-             "lap": 1, "type": "SC", "point": [320.0, 831.1],
+             "lap": 1, "type": "SC", "point": [165.0, 1962.0],
              "source": "lightsoutblog.com / skysports.com"},
         ],
         "incidents_note": ("The 2023 and 2024 Spanish Grands Prix both ran "
@@ -691,30 +785,42 @@ CIRCUITS = {
         "location": "Spielberg, Austria",
         "corners": 10,
         "length_km": 4.318,
-        "view_box": [0, 0, 1000, 491],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2020 Austrian Grand Prix -
-        # Circuit Map" PDF -- the modern 10-corner layout raced since 2016,
-        # gridded and verified corner-by-corner against actual track-edge
-        # pixels (not label text -- this map's yellow boxes are a separate
-        # "FIA Marshal Light No." sequence that looks similar to the blue
-        # corner numbers at a glance). Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2026
+        # Spielberg Event - Circuit Map - Updated" PDF (fia.com; the
+        # modern 10-corner layout raced since 2016) as part of rebuilding
+        # every circuit's map in the new visual format. Corner-number
+        # positions read directly off the PDF's own blue corner labels --
+        # this map's yellow boxes are a separate "FIA Light Panel"
+        # sequence that looks similar to the blue corner numbers at a
+        # glance. Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 823.7, 381.5), ("1", 567.6, 451.0), ("2", 434.6, 148.5),
-            ("3", 320.0, 40.0), ("4", 734.6, 83.9), ("5", 654.1, 144.9),
-            ("6", 496.8, 153.4), ("7", 562.7, 281.5), ("8", 668.8, 224.1),
-            ("9", 939.5, 218.0), ("10", 970.0, 322.9),
+            ("SF", 1145.0, 1575.0), ("1", 680.0, 1765.0), ("2", 400.0, 1148.0),
+            ("3", 160.0, 933.0), ("4", 1060.0, 1005.0), ("5", 880.0, 1160.0),
+            ("6", 580.0, 1175.0), ("7", 710.0, 1378.0), ("8", 805.0, 1273.0),
+            ("9", 1428.0, 1283.0), ("10", 1518.0, 1503.0),
         ],
         "corner_labels": [
-            ["1", 556, 476], ["2", 412, 141], ["3", 301, 29], ["4", 746, 65],
-            ["5", 655, 125], ["6", 477, 144], ["7", 544, 294], ["8", 679, 204],
-            ["9", 962, 206], ["10", 991, 330],
+            ["1", 680, 1765], ["2", 400, 1148], ["3", 160, 933], ["4", 1060, 1005],
+            ["5", 880, 1160], ["6", 580, 1175], ["7", 710, 1378], ["8", 805, 1273],
+            ["9", 1428, 1283], ["10", 1518, 1503],
         ],
-        "start_finish": {"x1": 808, "y1": 366, "x2": 840, "y2": 398,
-                          "label_x": 846, "label_y": 408},
+        "start_finish": {"x1": 1125, "y1": 1555, "x2": 1165, "y2": 1595,
+                          "label_x": 1185, "label_y": 1610},
+        # DRS: three zones per the FIA map's own legend ("Detection1 50m
+        # before T1", "Detection2 40m before T3", "Detection3 120m before
+        # T10"), marker positions read directly off the PDF. Speed trap
+        # "170m before Turn 4", same way.
+        "drs_zones": [
+            {"detection": [800.0, 1800.0], "activation": [648.0, 1620.0]},
+            {"detection": [195.0, 1028.0], "activation": [275.0, 925.0]},
+            {"detection": [1443.0, 1378.0], "activation": [1375.0, 1548.0]},
+        ],
+        "speed_trap": [805.0, 1040.0],
         # Turn 3 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (6 named incidents across 5 of the last 7 races here).
-        "highlight_point": [320.0, 40.0],
+        "highlight_point": [160.0, 933.0],
         "headline": "Turn 3 has triggered a Safety Car or VSC in 5 of the 7 "
                      "Austrian Grands Prix run since the circuit's 2020 "
                      "return — twice in the same race in 2020 alone.",
@@ -735,39 +841,39 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "3", "corner_label": "Turn 3",
              "who": "Antonelli crashes into Verstappen", "lap": 1, "type": "SC",
-             "point": [320.0, 40.0],
+             "point": [160.0, 933.0],
              "source": "autosport.com / planetf1.com"},
             {"year": 2024, "corner": "3", "corner_label": "Turn 3",
              "who": "Verstappen and Norris collide fighting for the lead",
-             "lap": 64, "type": "VSC", "point": [320.0, 40.0],
+             "lap": 64, "type": "VSC", "point": [160.0, 933.0],
              "source": "autosport.com / gpfans.com"},
             {"year": 2022, "corner": "4", "corner_label": "Turn 4",
              "who": "Sainz retires, engine fire", "lap": 57, "type": "VSC",
-             "point": [734.6, 83.9],
+             "point": [1060.0, 1005.0],
              "source": "motorsport.com"},
             {"year": 2021, "corner": "3-4", "corner_label": "Turns 3/4",
              "who": "Ocon retires, sandwiched between Giovinazzi and Schumacher",
-             "lap": 1, "type": "SC", "point": [527.3, 62.0],
+             "lap": 1, "type": "SC", "point": [610.0, 969.0],
              "source": "formula1.com"},
             {"year": 2020, "corner": "3", "corner_label": "Turn 3",
              "who": "Leclerc spins into teammate Vettel (Styrian GP)", "lap": 1,
-             "type": "SC", "point": [320.0, 40.0],
+             "type": "SC", "point": [160.0, 933.0],
              "source": "formula1.com"},
             {"year": 2020, "corner": "3", "corner_label": "Turn 3",
              "who": "Magnussen, brake failure", "lap": 26, "type": "SC",
-             "point": [320.0, 40.0],
+             "point": [160.0, 933.0],
              "source": "lightsoutblog.com"},
             {"year": 2020, "corner": "3", "corner_label": "Turn 3",
              "who": "Russell, fuel pressure loss (Grosjean also retires same lap)",
-             "lap": 51, "type": "SC", "point": [320.0, 40.0],
+             "lap": 51, "type": "SC", "point": [160.0, 933.0],
              "source": "motorsport.com"},
             {"year": 2016, "corner": "straight", "corner_label": "Start/finish straight",
              "who": "Vettel, tyre explosion while leading", "lap": 27,
-             "type": "SC", "point": [860.0, 368.0],
+             "type": "SC", "point": [1238.0, 1557.0],
              "source": "skysports.com / autoblog.com"},
             {"year": 2000, "corner": "1", "corner_label": "Turn 1",
              "who": "Zonta punts Schumacher out at the first corner", "lap": 1,
-             "type": "SC", "point": [567.6, 451.0],
+             "type": "SC", "point": [680.0, 1765.0],
              "source": "racefans.net / f1.fandom.com"},
         ],
         "incidents_note": ("This isn't every Austrian GP incident since 2000, "
@@ -793,33 +899,45 @@ CIRCUITS = {
         "location": "Montreal, Canada",
         "corners": 14,
         "length_km": 4.361,
-        "view_box": [0, 0, 1000, 2150],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2024 Canadian Grand Prix -
-        # Event Notes - Circuit Map" PDF, gridded and verified against
-        # actual track-fill pixels (not label text), current 14-turn
+        # Re-derived 2026-12-18 directly off the official FIA "2026
+        # Montreal Event - Circuit Map" PDF (fia.com), current 14-turn
         # layout only (the 1996-2001 configuration had 13 turns with
         # different numbering through the middle of the lap -- see
-        # incidents_note). Verified 0 crossings.
+        # incidents_note), as part of rebuilding every circuit's map in
+        # the new visual format. Corner-number positions read directly off
+        # the PDF's own blue corner labels. Verified 0 crossings, no
+        # degenerate interior angle.
         "points": [
-            ("SF", 902.4, 1791.5), ("1", 896.5, 2062.6), ("2", 960.0, 2101.7),
-            ("3", 603.4, 1960.0), ("4", 637.6, 1908.7), ("5", 432.4, 1710.8),
-            ("6", 403.1, 1469.0), ("7", 351.8, 1465.6), ("8", 320.0, 736.2),
-            ("9", 364.0, 728.9), ("10", 449.5, 40.0), ("11", 503.2, 181.7),
-            ("12", 574.0, 357.6), ("13", 811.0, 1311.7), ("14", 796.3, 1325.9),
+            ("SF", 1200.0, 1750.0), ("1", 1225.0, 1790.0), ("2", 1290.0, 1895.0),
+            ("3", 1020.0, 1880.0), ("4", 995.0, 1770.0), ("5", 790.0, 1655.0),
+            ("6", 750.0, 1550.0), ("7", 595.0, 1465.0), ("8", 500.0, 1025.0),
+            ("9", 590.0, 1015.0), ("10", 415.0, 495.0), ("11", 515.0, 545.0),
+            ("12", 740.0, 815.0), ("13", 1040.0, 1345.0), ("14", 955.0, 1370.0),
         ],
         "corner_labels": [
-            ["1", 855, 2062], ["2", 930, 2130], ["3", 575, 1985], ["4", 655, 1885],
-            ["5", 460, 1715], ["6", 430, 1460], ["7", 310, 1470], ["8", 290, 745],
-            ["9", 395, 715], ["10", 449, 15], ["11", 535, 175], ["12", 605, 355],
-            ["13", 845, 1300], ["14", 760, 1345],
+            ["1", 1225, 1790], ["2", 1290, 1895], ["3", 1020, 1880], ["4", 995, 1770],
+            ["5", 790, 1655], ["6", 750, 1550], ["7", 595, 1465], ["8", 500, 1025],
+            ["9", 590, 1015], ["10", 415, 495], ["11", 515, 545], ["12", 740, 815],
+            ["13", 1040, 1345], ["14", 955, 1370],
         ],
-        "start_finish": {"x1": 880, "y1": 1780, "x2": 925, "y2": 1803,
-                          "label_x": 930, "label_y": 1770},
+        "start_finish": {"x1": 1180, "y1": 1730, "x2": 1220, "y2": 1770,
+                          "label_x": 1240, "label_y": 1720},
+        # DRS: four zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "250m before Turn 13",
+        # same way.
+        "drs_zones": [
+            {"detection": [770.0, 1650.0], "activation": [595.0, 1335.0]},
+            {"detection": [600.0, 950.0], "activation": [500.0, 905.0]},
+            {"detection": [460.0, 515.0], "activation": [700.0, 790.0]},
+            {"detection": [1000.0, 1385.0], "activation": [1060.0, 1420.0]},
+        ],
+        "speed_trap": [905.0, 1210.0],
         # Turn 14 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (4 named incidents: 1999 x2, 2005, 2007), the wall that
         # gave the corner its "Wall of Champions" nickname in the first place.
-        "highlight_point": [796.3, 1325.9],
+        "highlight_point": [955.0, 1370.0],
         "headline": "The Wall of Champions has caused a real, named Safety "
                      "Car in 4 separate years — twice in the very 1999 "
                      "race that gave it its name.",
@@ -839,51 +957,51 @@ CIRCUITS = {
         "incidents": [
             {"year": 2023, "corner": "9", "corner_label": "Turn 9",
              "who": "Russell crashes on exit, running wide", "lap": 12,
-             "type": "SC", "point": [364.0, 728.9],
+             "type": "SC", "point": [590.0, 1015.0],
              "source": "formula1.com / racingnews365.com"},
             {"year": 2022, "corner": "2", "corner_label": "Turn 2",
              "who": "Tsunoda crashes exiting the pits", "lap": 49,
-             "type": "SC", "point": [960.0, 2101.7],
+             "type": "SC", "point": [1290.0, 1895.0],
              "source": "racefans.net / formula1.com"},
             {"year": 2014, "corner": "1", "corner_label": "Turn 1",
              "who": "Massa/Perez collide on the final lap", "lap": 70,
-             "type": "SC", "point": [896.5, 2062.6],
+             "type": "SC", "point": [1225.0, 1790.0],
              "source": "skysports.com / sportskeeda.com"},
             {"year": 2014, "corner": "4", "corner_label": "Turn 4",
              "who": "Bianchi launched into the wall by teammate Chilton",
-             "lap": 1, "type": "SC", "point": [637.6, 1908.7],
+             "lap": 1, "type": "SC", "point": [995.0, 1770.0],
              "source": "racefans.net"},
             {"year": 2011, "corner": "2", "corner_label": "Turn 2",
              "who": "Heidfeld launched into the wall by Kobayashi", "lap": 56,
-             "type": "SC", "point": [960.0, 2101.7],
+             "type": "SC", "point": [1290.0, 1895.0],
              "source": "racefans.net"},
             {"year": 2008, "corner": "3", "corner_label": "Turn 3",
              "who": "Sutil, gearbox failure and fire", "lap": 17,
-             "type": "SC", "point": [603.4, 1960.0],
+             "type": "SC", "point": [1020.0, 1880.0],
              "source": "racefans.net / gpfans.com"},
             {"year": 2007, "corner": "10", "corner_label": "Turn 10 (hairpin)",
              "who": "Kubica launched into the wall after contact with Fisichella",
-             "lap": 27, "type": "SC", "point": [449.5, 40.0],
+             "lap": 27, "type": "SC", "point": [415.0, 495.0],
              "source": "motorsport.com / racingnews365.com"},
             {"year": 2007, "corner": "14", "corner_label": "Turn 14 (Wall of Champions)",
              "who": "Liuzzi crashes", "lap": 56, "type": "SC",
-             "point": [796.3, 1325.9],
+             "point": [955.0, 1370.0],
              "source": "lightsoutblog.com"},
             {"year": 2007, "corner": "4", "corner_label": "Turn 4",
              "who": "Sutil crashes into the wall", "lap": 23, "type": "SC",
-             "point": [637.6, 1908.7],
+             "point": [995.0, 1770.0],
              "source": "grandprix.com / lightsoutblog.com"},
             {"year": 2005, "corner": "14", "corner_label": "Turn 14 (Wall of Champions)",
              "who": "Button crashes", "lap": 47, "type": "SC",
-             "point": [796.3, 1325.9],
+             "point": [955.0, 1370.0],
              "source": "formula1.com / lightsoutblog.com"},
             {"year": 1999, "corner": "14", "corner_label": "Turn 14 (Wall of Champions)",
              "who": "Villeneuve crashes, understeers into the wall", "lap": 37,
-             "type": "SC", "point": [796.3, 1325.9],
+             "type": "SC", "point": [955.0, 1370.0],
              "source": "lightsoutblog.com / motorsportmagazine.com"},
             {"year": 1999, "corner": "14", "corner_label": "Turn 14 (Wall of Champions)",
              "who": "Zonta crashes, the incident that named the wall", "lap": 4,
-             "type": "SC", "point": [796.3, 1325.9],
+             "type": "SC", "point": [955.0, 1370.0],
              "source": "lightsoutblog.com / motorsportmagazine.com"},
         ],
         "incidents_note": ("This isn't every Montreal incident since 1999, "
@@ -919,37 +1037,46 @@ CIRCUITS = {
         "location": "Miami Gardens, Florida",
         "corners": 19,
         "length_km": 5.412,
-        "view_box": [0, 0, 1000, 340],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2026 Miami Grand Prix -
-        # Circuit Map, Pit Lane Drawing, Emergency Exits Map and Red Zone"
-        # PDF, gridded and verified. The map draws the front (SF) straight
-        # and the back (16->17) straight running close/parallel near the
-        # paddock -- re-traced at high resolution to find the real fork
-        # point after SF and kept the SF->1 diagonal clear of the 16->17
-        # line's y-coordinates so the two straights don't cross in this
-        # straight-segment representation. Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2026 Miami
+        # Event - Circuit Map" PDF (fia.com) as part of rebuilding every
+        # circuit's map in the new visual format. Corner-number positions
+        # read directly off the PDF's own blue corner labels (distinct
+        # from the yellow FIA-light-panel numbering, which shares some
+        # digits -- the same conflation this file's own prior history
+        # flags as a past bug class elsewhere). Verified 0 crossings, no
+        # degenerate interior angle.
         "points": [
-            ("SF", 567.3, 58.9), ("1", 717.6, 167.9), ("2", 703.0, 194.6),
-            ("3", 700.4, 233.2), ("4", 486.6, 189.4), ("5", 433.3, 212.6),
-            ("6", 382.7, 175.7), ("7", 325.2, 199.7), ("8", 320.0, 239.2),
-            ("9", 562.2, 266.7), ("10", 691.0, 295.9), ("11", 914.2, 189.4),
-            ("12", 897.0, 148.2), ("13", 959.7, 132.7), ("14", 961.4, 103.5),
-            ("15", 970.9, 93.2), ("16", 970.0, 56.3), ("17", 399.0, 40.0),
-            ("18", 433.3, 70.9), ("19", 486.6, 57.2),
+            ("SF", 635.0, 1210.0), ("1", 1065.0, 1137.0), ("2", 1035.0, 1255.0),
+            ("3", 1083.0, 1283.0), ("4", 515.0, 1497.0), ("5", 437.0, 1598.0),
+            ("6", 325.0, 1500.0), ("7", 177.0, 1696.0), ("8", 260.0, 1899.0),
+            ("9", 440.0, 1675.0), ("10", 710.0, 1619.0), ("11", 1152.0, 1431.0),
+            ("12", 1298.0, 891.0), ("13", 1460.0, 883.0), ("14", 1428.0, 735.0),
+            ("15", 1395.0, 712.0), ("16", 1375.0, 591.0), ("17", 1072.0, 815.0),
+            ("18", 555.0, 1035.0), ("19", 198.0, 1225.0),
         ],
         "corner_labels": [
-            ["1", 735, 165], ["2", 735, 196], ["3", 735, 233], ["4", 480, 172],
-            ["5", 425, 228], ["6", 378, 158], ["7", 302, 202], ["8", 296, 250],
-            ["9", 558, 282], ["10", 695, 312], ["11", 930, 192], ["12", 872, 148],
-            ["13", 978, 135], ["14", 938, 100], ["15", 985, 88], ["16", 985, 50],
-            ["17", 370, 24], ["18", 428, 86], ["19", 486, 40],
+            ["1", 1065, 1137], ["2", 1035, 1255], ["3", 1083, 1283], ["4", 515, 1497],
+            ["5", 437, 1598], ["6", 325, 1500], ["7", 177, 1696], ["8", 260, 1899],
+            ["9", 440, 1675], ["10", 710, 1619], ["11", 1152, 1431], ["12", 1298, 891],
+            ["13", 1460, 883], ["14", 1428, 735], ["15", 1395, 712], ["16", 1375, 591],
+            ["17", 1072, 815], ["18", 555, 1035], ["19", 198, 1225],
         ],
-        "start_finish": {"x1": 550, "y1": 48, "x2": 584, "y2": 68,
-                          "label_x": 590, "label_y": 38},
+        "start_finish": {"x1": 615, "y1": 1190, "x2": 655, "y2": 1230,
+                          "label_x": 675, "label_y": 1180},
+        # DRS: three zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "150m before Turn 17",
+        # same way.
+        "drs_zones": [
+            {"detection": [385.0, 1790.0], "activation": [595.0, 1715.0]},
+            {"detection": [1340.0, 650.0], "activation": [1010.0, 795.0]},
+            {"detection": [200.0, 1300.0], "activation": [480.0, 1185.0]},
+        ],
+        "speed_trap": [300.0, 1175.0],
         # Turn 14 is drawn as a highlighted ring on the page -- the only
         # corner with a verified incident in two different years (2024, 2026).
-        "highlight_point": [961.4, 103.5],
+        "highlight_point": [1428.0, 735.0],
         "headline": "Turn 14 has caused a real, named Safety Car or VSC in "
                      "two of Miami's five runnings so far — 2024 and 2026.",
         "dek": ("Eight real, named incidents since Miami's 2022 debut, and "
@@ -966,39 +1093,39 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "14", "corner_label": "Turn 14",
              "who": "Hadjar crashes into the chicane wall", "lap": 5,
-             "type": "SC", "point": [961.4, 103.5],
+             "type": "SC", "point": [1428.0, 735.0],
              "source": "formula1.com / gpfans.com"},
             {"year": 2026, "corner": "17", "corner_label": "Turn 17 (hairpin)",
              "who": "Gasly flipped after Lawson's gearbox fails under braking",
-             "lap": 6, "type": "SC", "point": [399.0, 40.0],
+             "lap": 6, "type": "SC", "point": [1072.0, 815.0],
              "source": "formula1.com / motorsport.com"},
             {"year": 2025, "corner": "16", "corner_label": "Turn 16",
              "who": "Bortoleto stops, power unit failure", "lap": 33,
-             "type": "VSC", "point": [970.0, 56.3],
+             "type": "VSC", "point": [1375.0, 591.0],
              "source": "lightsoutblog.com / en.wikipedia.org"},
             {"year": 2025, "corner": "4", "corner_label": "Turn 4",
              "who": "Bearman retires, engine failure", "lap": 28,
-             "type": "VSC", "point": [486.6, 189.4],
+             "type": "VSC", "point": [515.0, 1497.0],
              "source": "lightsoutblog.com / en.wikipedia.org"},
             {"year": 2025, "corner": "12", "corner_label": "Turn 12",
              "who": "Alonso spins into the barrier after Lawson contact",
-             "lap": 14, "type": "SC", "point": [897.0, 148.2],
+             "lap": 14, "type": "SC", "point": [1298.0, 891.0],
              "source": "en.wikipedia.org"},
             {"year": 2025, "corner": "1", "corner_label": "Turn 1",
              "who": "Doohan and Lawson collide, Doohan retires", "lap": 1,
-             "type": "VSC", "point": [717.6, 167.9],
+             "type": "VSC", "point": [1065.0, 1137.0],
              "source": "en.wikipedia.org"},
             {"year": 2024, "corner": "3", "corner_label": "Turn 3",
              "who": "Magnussen and Sargeant collide, Sargeant into the wall",
-             "lap": 29, "type": "SC", "point": [700.4, 233.2],
+             "lap": 29, "type": "SC", "point": [1083.0, 1283.0],
              "source": "espn.com / formula1.com"},
             {"year": 2024, "corner": "14", "corner_label": "Turn 14",
              "who": "Verstappen strikes a loose bollard in the chicane",
-             "lap": 21, "type": "VSC", "point": [961.4, 103.5],
+             "lap": 21, "type": "VSC", "point": [1428.0, 735.0],
              "source": "racefans.net / gpfans.com"},
             {"year": 2022, "corner": "8", "corner_label": "Turn 8",
              "who": "Norris and Gasly collide", "lap": 41, "type": "SC",
-             "point": [320.0, 239.2],
+             "point": [260.0, 1899.0],
              "source": "formula1.com / crash.net"},
         ],
         "incidents_note": ("This isn't every Miami incident since 2022, only "
@@ -1023,38 +1150,54 @@ CIRCUITS = {
         "location": "Monte Carlo, Monaco",
         "corners": 19,
         "length_km": 3.337,
-        "view_box": [0, 0, 1000, 930],
+        "view_box": [0, 0, 1000, 523],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2025 Monaco Event - Circuit
-        # Map" PDF -- corner-number label positions extracted from the
-        # PDF's own vector text layer (exact, not eyeballed), then each
-        # apex cross-verified against the rendered track curve on a fine
-        # grid to resolve dense clusters (the 6/7/8 hairpin complex, the
-        # 10/11 chicane kink, the 15/16 swimming-pool "Z" kink). Numbering
-        # cross-checked against Formula1.com's own named-corner list
-        # (Sainte Devote=1 ... Antony Noghes=19) and matches exactly.
-        # Verified 0 crossings.
+        # Re-derived 2026-12-18 from a real, labelled reference image
+        # (oversteer48.com's "Monaco circuit map with corner names" and its
+        # matching DRS-zone map, same site/scale, cross-checked: corner 1
+        # lands at the identical pixel position in both) as part of
+        # rebuilding every circuit's map in that same visual format.
+        # Corner-badge centroids extracted programmatically (HSV colour-
+        # cluster centroid of each cyan badge), not eyeballed -- objective,
+        # sub-pixel-consistent positions rather than a hand estimate.
+        # Numbering matches Formula1.com's own named-corner list (Sainte
+        # Devote=1 ... Antony Noghes=19). Verified 0 crossings, no
+        # degenerate interior angle.
         "points": [
-            ("SF", 320.0, 617.4), ("1", 362.8, 429.3), ("2", 683.3, 339.8),
-            ("3", 794.3, 291.7), ("4", 759.8, 206.9), ("5", 867.9, 40.0),
-            ("6", 932.1, 123.8), ("7", 917.5, 63.9), ("8", 970.0, 40.7),
-            ("9", 894.2, 304.2), ("10", 656.0, 408.5), ("11", 636.4, 425.6),
-            ("12", 411.6, 440.3), ("13", 370.1, 575.9), ("14", 401.9, 602.8),
-            ("15", 423.4, 712.7), ("16", 410.4, 724.9), ("17", 422.6, 786.0),
-            ("18", 486.2, 866.7), ("19", 401.9, 887.4),
+            ("SF", 210.0, 200.0), ("1", 375.9, 101.0), ("2", 571.9, 263.1),
+            ("3", 638.9, 315.1), ("4", 709.9, 277.1), ("5", 814.9, 275.0),
+            ("6", 811.9, 347.9), ("7", 865.9, 286.3), ("8", 905.0, 332.0),
+            ("9", 711.0, 413.2), ("10", 506.5, 303.6), ("11", 473.8, 293.6),
+            ("12", 363.6, 172.8), ("13", 307.6, 197.7), ("14", 299.9, 226.7),
+            ("15", 218.8, 259.6), ("16", 207.5, 296.7), ("17", 183.7, 347.0),
+            ("18", 172.5, 406.4), ("19", 104.5, 349.0),
         ],
         "corner_labels": [
-            ["1", 369, 405], ["2", 655, 320], ["3", 812, 275], ["4", 715, 195],
-            ["5", 850, 18], ["6", 955, 148], ["7", 878, 58], ["8", 990, 22],
-            ["9", 918, 300], ["10", 660, 386], ["11", 600, 440], ["12", 385, 440],
-            ["13", 335, 572], ["14", 432, 608], ["15", 452, 708], ["16", 378, 732],
-            ["17", 452, 788], ["18", 518, 866], ["19", 365, 902],
+            ["1", 376, 101], ["2", 572, 263], ["3", 639, 315], ["4", 710, 277],
+            ["5", 815, 275], ["6", 812, 348], ["7", 866, 286], ["8", 905, 332],
+            ["9", 711, 413], ["10", 507, 304], ["11", 474, 294], ["12", 364, 173],
+            ["13", 308, 198], ["14", 300, 227], ["15", 219, 260], ["16", 208, 297],
+            ["17", 184, 347], ["18", 173, 406], ["19", 105, 349],
         ],
-        "start_finish": {"x1": 305, "y1": 610, "x2": 335, "y2": 625,
-                          "label_x": 250, "label_y": 617},
+        "start_finish": {"x1": 200, "y1": 189, "x2": 220, "y2": 211,
+                          "label_x": 150, "label_y": 183},
+        # DRS zone (single zone, shared by the start/finish straight,
+        # Sainte Devote to Antony Noghes) per oversteer48.com's dedicated
+        # DRS-zone map -- detection/activation marker centroids extracted
+        # the same programmatic way as the corner badges above. The site
+        # notes DRS itself ends after 2025 (replaced by "Straight Mode" in
+        # 2026, with no such zone announced for Monaco) -- kept under DRS
+        # terminology throughout this page to match the reference image's
+        # own labelling rather than chase that rule-name change.
+        "drs_zones": [
+            {"detection": [177.0, 311.0], "activation": [141.0, 324.0]},
+        ],
+        # Speed trap per the same site: "inside the tunnel 188 metres
+        # before Turn 10" -- placed along the 9->10 approach, closer to 10.
+        "speed_trap": [598.0, 358.0],
         # Turn 13 (swimming pool entry) is drawn as a highlighted ring --
         # the repeat flashpoint (4 named incidents across 4 decades).
-        "highlight_point": [370.1, 575.9],
+        "highlight_point": [307.6, 197.7],
         "headline": "The swimming pool section has claimed a car in four "
                      "different decades — 2003, 2008, 2011 and 2022.",
         "dek": ("Fourteen real, named incidents since 2003, and the clearest "
@@ -1071,59 +1214,59 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "19", "corner_label": "Turn 19 (Antony Noghes)",
              "who": "Leclerc crashes on the SC restart, brake failure", "lap": 66,
-             "type": "REDFLAG", "point": [401.9, 887.4],
+             "type": "REDFLAG", "point": [104.5, 349.0],
              "source": "formula1.com / crash.net / gpfans.com"},
             {"year": 2026, "corner": "19", "corner_label": "Turn 19 (Antony Noghes)",
              "who": "Stroll crashes, engine-braking issue", "lap": 60, "type": "SC",
-             "point": [401.9, 887.4],
+             "point": [104.5, 349.0],
              "source": "formula1.com / motorsport.com / skysports.com"},
             {"year": 2025, "corner": "8", "corner_label": "Turn 8 (Portier)",
              "who": "Bortoleto crashes after Antonelli battle", "lap": 1,
-             "type": "VSC", "point": [970.0, 40.7],
+             "type": "VSC", "point": [905.0, 332.0],
              "source": "racefans.net / gpfans.com / crash.net"},
             {"year": 2024, "corner": "3", "corner_label": "Turn 3 (Massenet)",
              "who": "Pérez/Magnussen collide, Hülkenberg collected", "lap": 1,
-             "type": "REDFLAG", "point": [794.3, 291.7],
+             "type": "REDFLAG", "point": [638.9, 315.1],
              "source": "autosport.com / motorsport.com / racefans.net"},
             {"year": 2022, "corner": "15", "corner_label": "Turn 15 (Swimming Pool)",
              "who": "Schumacher crashes, car splits in half", "lap": 26,
-             "type": "REDFLAG", "point": [423.4, 712.7],
+             "type": "REDFLAG", "point": [218.8, 259.6],
              "source": "planetf1.com / espn.com / autosport.com"},
             {"year": 2018, "corner": "10", "corner_label": "Turn 10 (Nouvelle Chicane)",
              "who": "Leclerc's brakes fail, hits Hartley", "lap": 73, "type": "VSC",
-             "point": [656.0, 408.5],
+             "point": [506.5, 303.6],
              "source": "racefans.net / espn.com"},
             {"year": 2016, "corner": "18", "corner_label": "Turn 18 (La Rascasse)",
              "who": "Nasr/Ericsson (Sauber team-mates) collide", "lap": 49,
-             "type": "VSC", "point": [486.2, 866.7],
+             "type": "VSC", "point": [172.5, 406.4],
              "source": "espn.com / motorsport.com"},
             {"year": 2016, "corner": "3", "corner_label": "Turn 3 (Massenet)",
              "who": "Verstappen crashes", "lap": 35, "type": "VSC",
-             "point": [794.3, 291.7],
+             "point": [638.9, 315.1],
              "source": "lightsoutblog.com / espn.com"},
             {"year": 2015, "corner": "1", "corner_label": "Turn 1 (Sainte Devote)",
              "who": "Verstappen hits Grosjean — first-ever F1 VSC", "lap": 64,
-             "type": "VSC", "point": [362.8, 429.3],
+             "type": "VSC", "point": [375.9, 101.0],
              "source": "racefans.net / lightsoutblog.com"},
             {"year": 2013, "corner": "1", "corner_label": "Turn 1 (Sainte Devote)",
              "who": "Massa crashes, suspension failure", "lap": 30, "type": "SC",
-             "point": [362.8, 429.3],
+             "point": [375.9, 101.0],
              "source": "cnn.com / autocarindia.com"},
             {"year": 2011, "corner": "13", "corner_label": "Turn 13 (Swimming Pool)",
              "who": "Sutil/Alguersuari/Petrov crash", "lap": 69, "type": "REDFLAG",
-             "point": [370.1, 575.9],
+             "point": [307.6, 197.7],
              "source": "racefans.net / grandprix.com"},
             {"year": 2010, "corner": "18", "corner_label": "Turn 18 (La Rascasse)",
              "who": "Trulli mounts Chandhok's car", "lap": 75, "type": "SC",
-             "point": [486.2, 866.7],
+             "point": [172.5, 406.4],
              "source": "autosport.com / crash.net"},
             {"year": 2008, "corner": "13", "corner_label": "Turn 13 (Swimming Pool)",
              "who": "Rosberg crashes hard entering the pool", "lap": 60,
-             "type": "SC", "point": [370.1, 575.9],
+             "type": "SC", "point": [307.6, 197.7],
              "source": "racefans.net / rte.ie / motorsportmagazine.com"},
             {"year": 2003, "corner": "14", "corner_label": "Turn 14 (Swimming Pool)",
              "who": "Frentzen crashes — Monaco's first-ever Safety Car", "lap": 2,
-             "type": "SC", "point": [401.9, 602.8],
+             "type": "SC", "point": [299.9, 226.7],
              "source": "grandprix.com / lightsoutblog.com"},
         ],
         "incidents_note": ("This isn't every Monaco incident since 2003, only "
@@ -1149,34 +1292,45 @@ CIRCUITS = {
         "location": "Zandvoort, Netherlands",
         "corners": 14,
         "length_km": 4.259,
-        "view_box": [0, 0, 1000, 620],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2026 Dutch Grand Prix -
-        # Competition Notes - Circuit Map" PDF, gridded and verified
-        # against actual track-fill pixels (not the separate yellow "FIA
-        # light panel" numbering, which shares some digits with the blue
-        # corner numbers but is a different sequence). Turns 3 and 13/14
-        # are genuinely banked in real life (Hugenholtzbocht, Arie
-        # Luyendijkbocht) -- approximated as tight loops in this 2D plan
-        # view. Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2024 Dutch
+        # Grand Prix - Event Notes - Circuit Map" PDF (fia.com), gridded
+        # and verified against actual track-fill pixels (not the separate
+        # yellow "FIA light panel" numbering, which shares some digits
+        # with the blue corner numbers but is a different sequence), as
+        # part of rebuilding every circuit's map in the new visual format.
+        # Turns 3 and 13/14 are genuinely banked in real life
+        # (Hugenholtzbocht, Arie Luyendijkbocht) -- approximated as tight
+        # loops in this 2D plan view. Verified 0 crossings, no degenerate
+        # interior angle.
         "points": [
-            ("SF", 402.1, 258.0), ("1", 511.3, 40.0), ("2", 488.3, 235.9),
-            ("3", 421.4, 305.1), ("4", 571.2, 315.7), ("5", 695.7, 292.6),
-            ("6", 806.4, 277.4), ("7", 970.0, 306.2), ("8", 888.4, 487.2),
-            ("9", 778.7, 449.4), ("10", 877.8, 364.1), ("11", 509.0, 397.3),
-            ("12", 465.2, 381.1), ("13", 472.1, 577.1), ("14", 320.0, 544.8),
+            ("SF", 230.0, 1210.0), ("1", 540.0, 805.0), ("2", 500.0, 1165.0),
+            ("3", 390.0, 1320.0), ("4", 655.0, 1350.0), ("5", 900.0, 1265.0),
+            ("6", 1128.0, 1245.0), ("7", 1467.0, 1322.0), ("8", 1305.0, 1678.0),
+            ("9", 1083.0, 1595.0), ("10", 1275.0, 1425.0), ("11", 575.0, 1460.0),
+            ("12", 495.0, 1490.0), ("13", 443.0, 1856.0), ("14", 200.0, 1780.0),
         ],
         "corner_labels": [
-            ["1", 511, 20], ["2", 465, 240], ["3", 395, 308], ["4", 571, 335],
-            ["5", 695, 270], ["6", 806, 255], ["7", 985, 306], ["8", 888, 507],
-            ["9", 745, 449], ["10", 877, 344], ["11", 509, 377], ["12", 430, 381],
-            ["13", 495, 577], ["14", 295, 545],
+            ["1", 540, 805], ["2", 500, 1165], ["3", 390, 1320], ["4", 655, 1350],
+            ["5", 900, 1265], ["6", 1128, 1245], ["7", 1467, 1322], ["8", 1305, 1678],
+            ["9", 1083, 1595], ["10", 1275, 1425], ["11", 575, 1460], ["12", 495, 1490],
+            ["13", 443, 1856], ["14", 200, 1780],
         ],
-        "start_finish": {"x1": 384.2, "y1": 249.0, "x2": 420.0, "y2": 267.0,
-                          "label_x": 435, "label_y": 277},
+        "start_finish": {"x1": 212, "y1": 1192, "x2": 250, "y2": 1230,
+                          "label_x": 268, "label_y": 1238},
+        # DRS: two zones per the FIA map's own legend ("Detection1 at
+        # entry to T10", "Detection2 20m after T12"), marker positions
+        # read directly off the PDF. Speed trap "95m before Turn 1", same
+        # way.
+        "drs_zones": [
+            {"detection": [1330.0, 1460.0], "activation": [1195.0, 1355.0]},
+            {"detection": [445.0, 1545.0], "activation": [360.0, 1830.0]},
+        ],
+        "speed_trap": [415.0, 920.0],
         # Turn 3 (the banked Hugenholtzbocht) is drawn as a highlighted ring
         # -- the repeat flashpoint (2 separate Safety Cars in 2025 alone).
-        "highlight_point": [421.4, 305.1],
+        "highlight_point": [390.0, 1320.0],
         "headline": "Turn 3 — the banked Hugenholtzbocht — triggered two "
                      "separate Safety Cars in the same 2025 race alone.",
         "dek": ("Eight real, named incidents since Zandvoort's 2021 return, "
@@ -1192,35 +1346,35 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "14", "corner_label": "Turn 14 (Arie Luyendijkbocht)",
              "who": "Verstappen crashes on the opening lap, wet patch on the banking",
-             "lap": 1, "type": "REDFLAG", "point": [320.0, 544.8],
+             "lap": 1, "type": "REDFLAG", "point": [200.0, 1780.0],
              "source": "formula1.com / motorsport.com / en.wikipedia.org"},
             {"year": 2026, "corner": "5", "corner_label": "Turn 5",
              "who": "Sainz/Albon (Williams teammates) collide, debris", "lap": 70,
-             "type": "VSC", "point": [695.7, 292.6],
+             "type": "VSC", "point": [900.0, 1265.0],
              "source": "en.wikipedia.org"},
             {"year": 2025, "corner": "8", "corner_label": "Turn 8 (Mastersbocht)",
              "who": "Norris retires, car emitting smoke", "lap": 65, "type": "SC",
-             "point": [888.4, 487.2],
+             "point": [1305.0, 1678.0],
              "source": "en.wikipedia.org"},
             {"year": 2025, "corner": "3", "corner_label": "Turn 3 (Hugenholtzbocht)",
              "who": "Leclerc crashes after contact from Antonelli", "lap": 53,
-             "type": "SC", "point": [421.4, 305.1],
+             "type": "SC", "point": [390.0, 1320.0],
              "source": "racingnews365.com / motorsport.com"},
             {"year": 2025, "corner": "3", "corner_label": "Turn 3 (Hugenholtzbocht)",
              "who": "Hamilton crashes heavily", "lap": 22, "type": "SC",
-             "point": [421.4, 305.1],
+             "point": [390.0, 1320.0],
              "source": "en.wikipedia.org"},
             {"year": 2023, "corner": "1", "corner_label": "Turn 1 (Tarzanbocht)",
              "who": "Zhou aquaplanes into the barrier in heavy rain", "lap": 64,
-             "type": "REDFLAG", "point": [511.3, 40.0],
+             "type": "REDFLAG", "point": [540.0, 805.0],
              "source": "motorsport.com / racefans.net"},
             {"year": 2023, "corner": "9", "corner_label": "Turn 9",
              "who": "Sargeant crashes, loses hydraulic/steering assist", "lap": 17,
-             "type": "SC", "point": [778.7, 449.4],
+             "type": "SC", "point": [1060.0, 1395.0],
              "source": "racingnews365.com / gpfans.com"},
             {"year": 2022, "corner": "1", "corner_label": "Turn 1 (Tarzanbocht)",
              "who": "Bottas retires, engine failure approaching the corner",
-             "lap": 55, "type": "SC", "point": [511.3, 40.0],
+             "lap": 55, "type": "SC", "point": [540.0, 805.0],
              "source": "en.wikipedia.org / lightsoutblog.com"},
         ],
         "incidents_note": ("This is every Dutch GP Safety Car/VSC/red flag "
@@ -1247,39 +1401,49 @@ CIRCUITS = {
         "location": "Mogyoród, Hungary",
         "corners": 14,
         "length_km": 4.381,
-        "view_box": [0, 0, 1000, 850],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2026 Hungarian Grand Prix -
-        # Competition Notes - Circuit Map, Pit Lane Drawing, Emergency
-        # Exits Map and Red Zone" PDF, gridded and verified against real
-        # track-edge pixels (not label text -- corner numbers on this map
-        # are blue; a separate, similar-looking yellow "FIA Light Panel"
-        # sequence and orange marshal-post "M#" labels share the same
-        # digits and were deliberately not used). 1A and 12A are the map's
-        # own sub-labelled kinks within the Turn 1 and Turn 12/13
-        # complexes, included as extra polyline points but not counted in
-        # the corners total (14, matching the map's own numbering).
-        # Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2025
+        # Budapest Event - Circuit Map" PDF (fia.com) as part of
+        # rebuilding every circuit's map in the new visual format.
+        # Corner-number positions read directly off the PDF's own blue
+        # corner labels (distinct from the yellow FIA-light-panel
+        # numbering and the orange marshal-post "M#" labels, which share
+        # some digits). 1A and 12A are the map's own sub-labelled kinks
+        # within the Turn 1 and Turn 12/13 complexes, included as extra
+        # polyline points but not counted in the corners total (14,
+        # matching the map's own numbering). Verified 0 crossings, no
+        # degenerate interior angle.
         "points": [
-            ("SF", 587.6, 700.8), ("1", 320.0, 435.5), ("1A", 434.7, 457.0),
-            ("2", 597.2, 555.0), ("3", 582.9, 428.3), ("4", 688.0, 183.4),
-            ("5", 716.7, 40.0), ("6", 833.8, 159.5), ("7", 826.6, 182.2),
-            ("8", 857.7, 269.4), ("9", 948.5, 301.7), ("10", 922.2, 428.3),
-            ("11", 970.0, 512.0), ("12", 812.3, 705.5), ("12A", 754.9, 660.1),
-            ("13", 683.2, 614.7), ("14", 738.2, 792.8),
+            ("SF", 760.0, 1830.0), ("1", 275.0, 1290.0), ("1A", 365.0, 1290.0),
+            ("2", 770.0, 1500.0), ("3", 745.0, 1270.0), ("4", 965.0, 815.0),
+            ("5", 1000.0, 540.0), ("6", 1270.0, 765.0), ("7", 1225.0, 805.0),
+            ("8", 1280.0, 955.0), ("9", 1430.0, 1020.0), ("10", 1355.0, 1245.0),
+            ("11", 1420.0, 1455.0), ("12", 1200.0, 1680.0), ("12A", 1050.0, 1660.0),
+            ("13", 900.0, 1655.0), ("14", 1020.0, 1850.0),
         ],
         "corner_labels": [
-            ["1", 300, 438], ["1A", 405, 480], ["2", 578, 578], ["3", 556, 422],
-            ["4", 665, 148], ["5", 700, 14], ["6", 850, 132], ["7", 790, 206],
-            ["8", 876, 246], ["9", 972, 286], ["10", 948, 426], ["11", 994, 522],
-            ["12", 820, 734], ["12A", 776, 666], ["13", 655, 606], ["14", 740, 822],
+            ["1", 275, 1290], ["1A", 365, 1290], ["2", 770, 1500], ["3", 745, 1270],
+            ["4", 965, 815], ["5", 1000, 540], ["6", 1270, 765], ["7", 1225, 805],
+            ["8", 1280, 955], ["9", 1430, 1020], ["10", 1355, 1245], ["11", 1420, 1455],
+            ["12", 1200, 1680], ["12A", 1050, 1660], ["13", 900, 1655], ["14", 1020, 1850],
         ],
-        "start_finish": {"x1": 578, "y1": 712, "x2": 598, "y2": 690,
-                          "label_x": 610, "label_y": 668},
+        "start_finish": {"x1": 740, "y1": 1810, "x2": 780, "y2": 1850,
+                          "label_x": 800, "label_y": 1790},
+        # DRS: a single detection point per the FIA map's own legend
+        # ("Detection 5m before T14"), feeding two activation points
+        # further round the lap ("Activation1 40m after T14",
+        # "Activation2 6m after T1") -- this page renders the detection
+        # dot only, so only the one real detection point is stored.
+        # Marker position read directly off the PDF.
+        "drs_zones": [
+            {"detection": [1120.0, 1660.0], "activation": [950.0, 1930.0]},
+        ],
+        "speed_trap": [550.0, 1595.0],
         # Turn 2 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (2 named incidents in back-to-back years, 2017/2018,
         # both involving Verstappen).
-        "highlight_point": [597.2, 555.0],
+        "highlight_point": [770.0, 1500.0],
         "headline": "Turn 2 has caused a real, named Safety Car or VSC in "
                      "back-to-back years — 2017 and 2018.",
         "dek": ("Five real, named incidents since 2014, and the tightest "
@@ -1295,25 +1459,25 @@ CIRCUITS = {
             {"year": 2021, "corner": "1", "corner_label": "Turn 1",
              "who": "Bottas triggers a multi-car pile-up (Norris, "
                     "Verstappen, Pérez, Stroll, Leclerc all collected)",
-             "lap": 1, "type": "REDFLAG", "point": [320.0, 435.5],
+             "lap": 1, "type": "REDFLAG", "point": [275.0, 1290.0],
              "source": "racefans.net / en.wikipedia.org"},
             {"year": 2018, "corner": "2", "corner_label": "Turn 2",
              "who": "Verstappen retires, MGU-K failure accelerating out of "
-                    "Turn 2", "lap": 6, "type": "VSC", "point": [597.2, 555.0],
+                    "Turn 2", "lap": 6, "type": "VSC", "point": [770.0, 1500.0],
              "source": "motorsportmagazine.com"},
             {"year": 2017, "corner": "2", "corner_label": "Turn 2",
              "who": "Ricciardo eliminated after contact with team-mate "
                     "Verstappen", "lap": 2, "type": "SC",
-             "point": [597.2, 555.0],
+             "point": [770.0, 1500.0],
              "source": "en.wikipedia.org / motorsport.com"},
             {"year": 2015, "corner": "1", "corner_label": "Turn 1",
              "who": "Hülkenberg's front wing fails, crashes into the "
                     "tyre barrier", "lap": 42, "type": "SC",
-             "point": [320.0, 435.5],
+             "point": [275.0, 1290.0],
              "source": "autosport.com"},
             {"year": 2014, "corner": "14", "corner_label": "Turn 14 (final corner)",
              "who": "Pérez crashes into the pit wall exiting the final corner",
-             "lap": 22, "type": "SC", "point": [738.2, 792.8],
+             "lap": 22, "type": "SC", "point": [1020.0, 1850.0],
              "source": "racefans.net / bleacherreport.com"},
         ],
         "incidents_note": ("This isn't every Hungarian GP incident since "
@@ -1346,31 +1510,40 @@ CIRCUITS = {
         "location": "Monza, Italy",
         "corners": 11,
         "length_km": 5.793,
-        "view_box": [0, 0, 1000, 1260],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2026 Italian Grand Prix -
-        # Competition Notes - Circuit Map" PDF, gridded and verified
-        # corner-by-corner against actual track-edge pixels, not label
+        # Re-derived 2026-12-18 directly off the official FIA "2025 Monza
+        # Event - Circuit Map" PDF (fia.com) as part of rebuilding every
+        # circuit's map in the new visual format. Corner-number positions
+        # read directly off the PDF's own blue corner labels, not label
         # text or the map's separate "FIA LIGHT PANEL" numbering (a
         # similarly-numbered but distinct sequence on the same map).
         # Monza is a fast, chicane-based lap, not a crossover layout --
-        # verified 0 crossings.
+        # verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 320.0, 948.9), ("1", 370.3, 431.1), ("2", 392.6, 421.8),
-            ("3", 437.3, 129.4), ("4", 768.9, 69.8), ("5", 793.1, 54.9),
-            ("6", 958.8, 40.0), ("7", 970.0, 187.1), ("8", 489.5, 537.3),
-            ("9", 474.6, 598.7), ("10", 515.6, 628.5), ("11", 362.8, 1209.6),
+            ("SF", 330.0, 1700.0), ("1", 425.0, 1070.0), ("2", 485.0, 1078.0),
+            ("3", 497.0, 680.0), ("4", 968.0, 645.0), ("5", 990.0, 560.0),
+            ("6", 1280.0, 518.0), ("7", 1335.0, 795.0), ("8", 662.0, 1238.0),
+            ("9", 670.0, 1313.0), ("10", 645.0, 1368.0), ("11", 455.0, 1965.0),
         ],
         "corner_labels": [
-            ["1", 345, 431], ["2", 415, 415], ["3", 408, 132], ["4", 758, 46],
-            ["5", 805, 30], ["6", 968, 18], ["7", 990, 190], ["8", 452, 528],
-            ["9", 438, 605], ["10", 548, 636], ["11", 362, 1236],
+            ["1", 425, 1070], ["2", 485, 1078], ["3", 497, 680], ["4", 968, 645],
+            ["5", 990, 560], ["6", 1280, 518], ["7", 1335, 795], ["8", 662, 1238],
+            ["9", 670, 1313], ["10", 645, 1368], ["11", 455, 1965],
         ],
-        "start_finish": {"x1": 305, "y1": 933, "x2": 335, "y2": 963,
-                          "label_x": 345, "label_y": 948},
+        "start_finish": {"x1": 315, "y1": 1680, "x2": 345, "y2": 1720,
+                          "label_x": 355, "label_y": 1730},
+        # DRS: two zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "212m before Turn 1",
+        # same way.
+        "drs_zones": [
+            {"detection": [1295.0, 668.0], "activation": [1195.0, 820.0]},
+            {"detection": [305.0, 1945.0], "activation": [165.0, 1640.0]},
+        ],
+        "speed_trap": [410.0, 1220.0],
         # Turn 1 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (3 named incidents, 2011/2018/2019).
-        "highlight_point": [370.3, 431.1],
+        "highlight_point": [425.0, 1070.0],
         "headline": "Turn 1 has triggered a real, named Safety Car or VSC "
                      "in three separate years — 2011, 2018 and 2019.",
         "dek": ("Ten real, named incidents since 2000, and the clearest "
@@ -1390,44 +1563,44 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "11", "corner_label": "Turn 11 (Parabolica)",
              "who": "Leclerc crashes exiting the corner after contact with Hamilton",
-             "lap": 2, "type": "REDFLAG", "point": [362.8, 1209.6],
+             "lap": 2, "type": "REDFLAG", "point": [455.0, 1965.0],
              "source": "formula1.com / the-race.com / racefans.net"},
             {"year": 2022, "corner": "6-7", "corner_label": "Turns 6/7 (between the Lesmos)",
              "who": "Ricciardo stops trackside, mechanical failure; race finishes under SC",
-             "lap": 48, "type": "SC", "point": [964.4, 113.55],
+             "lap": 48, "type": "SC", "point": [1307.5, 656.5],
              "source": "racefans.net / autosport.com"},
             {"year": 2021, "corner": "2", "corner_label": "Turn 2 (Rettifilo chicane)",
              "who": "Verstappen lands on Hamilton after collision", "lap": 26,
-             "type": "SC", "point": [392.6, 421.8],
+             "type": "SC", "point": [485.0, 1078.0],
              "source": "motorsportmagazine.com / racefans.net / espn.com"},
             {"year": 2021, "corner": "4-5", "corner_label": "Turns 4/5 (Variante della Roggia)",
              "who": "Giovinazzi runs across the chicane after a failed pass, clips Sainz",
-             "lap": 1, "type": "VSC", "point": [781.0, 62.35],
+             "lap": 1, "type": "VSC", "point": [979.0, 602.5],
              "source": "motorsport.com"},
             {"year": 2020, "corner": "11", "corner_label": "Turn 11 (Parabolica)",
              "who": "Leclerc crashes, Monza's first red flag since 1995", "lap": 23,
-             "type": "REDFLAG", "point": [362.8, 1209.6],
+             "type": "REDFLAG", "point": [455.0, 1965.0],
              "source": "en.wikipedia.org / racefans.net"},
             {"year": 2019, "corner": "1", "corner_label": "Turn 1",
              "who": "Kvyat stops, engine failure", "lap": 31, "type": "VSC",
-             "point": [370.3, 431.1],
+             "point": [425.0, 1070.0],
              "source": "lightsoutblog.com"},
             {"year": 2018, "corner": "1", "corner_label": "Turn 1",
              "who": "Hartley pincered by Vandoorne and Ericsson", "lap": 1,
-             "type": "SC", "point": [370.3, 431.1],
+             "type": "SC", "point": [425.0, 1070.0],
              "source": "motorsportmagazine.com / talkmotorsport.co.nz"},
             {"year": 2011, "corner": "1", "corner_label": "Turn 1",
              "who": "Liuzzi collects Rosberg and Petrov after contact with Kovalainen",
-             "lap": 1, "type": "SC", "point": [370.3, 431.1],
+             "lap": 1, "type": "SC", "point": [425.0, 1070.0],
              "source": "racefans.net / formula1.com / crash.net"},
             {"year": 2007, "corner": "3", "corner_label": "Turn 3 (Curva Grande)",
              "who": "Coulthard crashes, car failure", "lap": 2, "type": "SC",
-             "point": [437.3, 129.4],
+             "point": [497.0, 680.0],
              "source": "racefans.net"},
             {"year": 2000, "corner": "4-5", "corner_label": "Turns 4/5 (Variante della Roggia)",
              "who": "Frentzen/Trulli/Coulthard/Barrichello incident — marshal "
                     "Paolo Gislimberti fatally struck by a flying wheel",
-             "lap": 1, "type": "SC", "point": [781.0, 62.35],
+             "lap": 1, "type": "SC", "point": [979.0, 602.5],
              "source": "grandprix.com / en.wikipedia.org / racefans.net"},
         ],
         "incidents_note": ("This isn't every Monza incident since 2000, only "
@@ -1456,41 +1629,52 @@ CIRCUITS = {
         "location": "Stavelot, Belgium",
         "corners": 19,
         "length_km": 7.004,
-        "view_box": [0, 0, 1000, 1100],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2026 Belgian Grand Prix -
-        # Circuit Map, Pit Lane Drawing, Emergency Exits Map and Red Zone"
-        # PDF (fia.com), gridded and read corner-by-corner off the actual
-        # track-edge pixels. The map's blue "CORNER NUMBER" labels (1-19)
-        # were carefully kept separate from its yellow "FIA LIGHT PANEL"
-        # boxes (01-21) -- a visually similar but unrelated numbering on
-        # the same map. Corner-to-name mapping (La Source, Eau Rouge/
+        # Re-derived 2026-12-18 directly off the official FIA "2024 Spa
+        # Francorchamps Event - Circuit Map" PDF (fia.com), read corner-by-
+        # corner off the actual track-edge pixels, as part of rebuilding
+        # every circuit's map in the new visual format. The map's blue
+        # "CORNER NUMBER" labels (1-19) were carefully kept separate from
+        # its yellow "FIA LIGHT PANEL" boxes (01-21) -- a visually similar
+        # but unrelated numbering on the same map; several tight clusters
+        # (10/11, 18/19) were individually re-cropped and re-verified after
+        # an initial pass misplaced two other circuits' own tight clusters
+        # this same session. Corner-to-name mapping (La Source, Eau Rouge/
         # Raidillon, Les Combes, Pouhon, Fagnes, Blanchimont, Bus Stop,
         # etc.) cross-checked against formula1.com's own named-corner list
-        # and matches the pixel-read topology exactly. Verified 0
-        # crossings.
+        # and matches the pixel-read topology. Verified 0 crossings, no
+        # degenerate interior angle.
         "points": [
-            ("SF", 501.7, 235.6), ("1", 439.0, 40.0), ("2", 687.0, 259.3),
-            ("3", 761.0, 276.6), ("4", 756.1, 341.8), ("5", 960.0, 866.1),
-            ("6", 937.7, 898.2), ("7", 950.2, 977.3), ("8", 784.2, 1049.4),
-            ("9", 829.1, 997.0), ("10", 789.1, 703.7), ("11", 685.4, 763.0),
-            ("12", 578.3, 952.6), ("13", 499.3, 923.2), ("14", 390.6, 1029.1),
-            ("15", 320.0, 962.5), ("16", 548.6, 705.1), ("17", 590.6, 586.6),
-            ("18", 546.2, 312.1), ("19", 563.5, 288.9),
+            ("SF", 715.0, 800.0), ("1", 582.0, 500.0), ("2", 998.0, 852.0),
+            ("3", 1100.0, 878.0), ("4", 1072.0, 965.0), ("5", 1468.0, 1790.0),
+            ("6", 1360.0, 1820.0), ("7", 1388.0, 1933.0), ("8", 1145.0, 2115.0),
+            ("9", 1235.0, 1947.0), ("10", 1182.0, 1545.0), ("11", 997.0, 1598.0),
+            ("12", 865.0, 1898.0), ("13", 725.0, 1830.0), ("14", 590.0, 2010.0),
+            ("15", 465.0, 1925.0), ("16", 785.0, 1510.0), ("17", 855.0, 1330.0),
+            ("18", 750.0, 910.0), ("19", 870.0, 913.0),
         ],
         "corner_labels": [
-            ["1", 439, 20], ["2", 705, 250], ["3", 779, 268], ["4", 774, 338],
-            ["5", 978, 860], ["6", 952, 912], ["7", 968, 980], ["8", 784, 1068],
-            ["9", 848, 995], ["10", 808, 698], ["11", 682, 784], ["12", 576, 972],
-            ["13", 497, 903], ["14", 372, 1044], ["15", 296, 962], ["16", 528, 703],
-            ["17", 570, 582], ["18", 524, 308], ["19", 582, 284],
+            ["1", 582, 500], ["2", 998, 852], ["3", 1100, 878], ["4", 1072, 965],
+            ["5", 1468, 1790], ["6", 1360, 1820], ["7", 1388, 1933], ["8", 1145, 2115],
+            ["9", 1235, 1947], ["10", 1182, 1545], ["11", 997, 1598], ["12", 865, 1898],
+            ["13", 725, 1830], ["14", 590, 2010], ["15", 465, 1925], ["16", 785, 1510],
+            ["17", 855, 1330], ["18", 750, 910], ["19", 870, 913],
         ],
-        "start_finish": {"x1": 486, "y1": 220, "x2": 518, "y2": 252,
-                          "label_x": 524, "label_y": 214},
+        "start_finish": {"x1": 695, "y1": 780, "x2": 735, "y2": 820,
+                          "label_x": 755, "label_y": 770},
+        # DRS: two zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "30m after Turn 4", same
+        # way.
+        "drs_zones": [
+            {"detection": [870.0, 690.0], "activation": [1245.0, 1195.0]},
+            {"detection": [795.0, 1070.0], "activation": [825.0, 878.0]},
+        ],
+        "speed_trap": [1090.0, 1000.0],
         # Turn 1 (La Source) is drawn as a highlighted ring on the page --
         # the repeat flashpoint (5 named incidents across 4 different
         # years, including twice in the very same 1998 race).
-        "highlight_point": [439.0, 40.0],
+        "highlight_point": [582.0, 500.0],
         "headline": "Turn 1 (La Source) has caused a Safety Car or Red "
                      "Flag in 4 separate years — including twice in the "
                      "very same 1998 race.",
@@ -1512,89 +1696,89 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "5", "corner_label": "Turn 5 (Les Combes)",
              "who": "Hamilton understeers into Russell, who spins into the gravel",
-             "lap": 1, "type": "SC", "point": [960.0, 866.1],
+             "lap": 1, "type": "SC", "point": [1468.0, 1790.0],
              "source": "formula1.com / grandprix247.com"},
             {"year": 2025, "corner": "straight", "corner_label": "Start/finish straight",
              "who": "Red-flagged on the formation lap for torrential rain; "
                     "race delayed ~80 minutes, restarted behind the Safety Car",
-             "lap": 0, "type": "REDFLAG", "point": [501.7, 235.6],
+             "lap": 0, "type": "REDFLAG", "point": [715.0, 800.0],
              "source": "crash.net / planetf1.com / racefans.net"},
             {"year": 2022, "corner": "6", "corner_label": "Turn 6 (Les Combes)",
              "who": "Latifi runs wide exiting Les Combes and collects Bottas; "
                     "Hamilton also stranded", "lap": 2, "type": "SC",
-             "point": [937.7, 898.2],
+             "point": [1360.0, 1820.0],
              "source": "en.wikipedia.org"},
             {"year": 2021, "corner": "straight", "corner_label": "Start/finish straight",
              "who": "Race red-flagged for rain after 2 laps behind the Safety "
                     "Car and never restarted — classified from lap 1, half points",
-             "lap": 3, "type": "REDFLAG", "point": [501.7, 235.6],
+             "lap": 3, "type": "REDFLAG", "point": [715.0, 800.0],
              "source": "en.wikipedia.org / formula1.com"},
             {"year": 2020, "corner": "14", "corner_label": "Turn 14 (Campus)",
              "who": "Giovinazzi crashes exiting the corner, wheel hits Russell's car",
-             "lap": 10, "type": "SC", "point": [390.6, 1029.1],
+             "lap": 10, "type": "SC", "point": [590.0, 2010.0],
              "source": "en.wikipedia.org"},
             {"year": 2019, "corner": "1", "corner_label": "Turn 1 (La Source)",
              "who": "Räikkönen turns into Verstappen, who later hits the "
                     "Turn 4 barrier", "lap": 1, "type": "SC",
-             "point": [439.0, 40.0],
+             "point": [582.0, 500.0],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 2018, "corner": "1", "corner_label": "Turn 1 (La Source)",
              "who": "Hülkenberg hits Alonso, who flies over Leclerc's halo",
-             "lap": 1, "type": "SC", "point": [439.0, 40.0],
+             "lap": 1, "type": "SC", "point": [582.0, 500.0],
              "source": "racefans.net / espn.com"},
             {"year": 2017, "corner": "2", "corner_label": "Turn 2 (Eau Rouge)",
              "who": "Pérez squeezes Ocon (Force India teammates), debris SC",
-             "lap": 30, "type": "SC", "point": [687.0, 259.3],
+             "lap": 30, "type": "SC", "point": [998.0, 852.0],
              "source": "racefans.net / motorsport.com"},
             {"year": 2016, "corner": "3", "corner_label": "Turn 3 (Raidillon)",
              "who": "Magnussen crashes at 12.5g, damages the barrier",
-             "lap": 9, "type": "REDFLAG", "point": [761.0, 276.6],
+             "lap": 9, "type": "REDFLAG", "point": [1100.0, 878.0],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 2016, "corner": "5", "corner_label": "Turn 5 (Les Combes)",
              "who": "Sainz, tyre failure", "lap": 1, "type": "VSC",
-             "point": [960.0, 866.1],
+             "point": [1468.0, 1790.0],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 2015, "corner": "18", "corner_label": "Turn 18 (Bus Stop)",
              "who": "Ricciardo retires, system failure — F1's first-ever VSC",
-             "lap": 20, "type": "VSC", "point": [546.2, 312.1],
+             "lap": 20, "type": "VSC", "point": [750.0, 910.0],
              "source": "lightsoutblog.com / fia.com"},
             {"year": 2012, "corner": "1", "corner_label": "Turn 1 (La Source)",
              "who": "Grosjean launches over Alonso; Hamilton, Pérez, "
                     "Kobayashi also collected", "lap": 1, "type": "SC",
-             "point": [439.0, 40.0],
+             "point": [582.0, 500.0],
              "source": "racefans.net / en.wikipedia.org"},
             {"year": 2011, "corner": "5", "corner_label": "Turn 5 (Les Combes)",
              "who": "Hamilton and Kobayashi collide, Hamilton retires",
-             "lap": 13, "type": "SC", "point": [960.0, 866.1],
+             "lap": 13, "type": "SC", "point": [1468.0, 1790.0],
              "source": "en.wikipedia.org"},
             {"year": 2009, "corner": "5", "corner_label": "Turn 5 (Les Combes)",
              "who": "Grosjean into Button; Hamilton and Alguersuari also crash",
-             "lap": 1, "type": "SC", "point": [960.0, 866.1],
+             "lap": 1, "type": "SC", "point": [1468.0, 1790.0],
              "source": "en.wikipedia.org"},
             {"year": 2005, "corner": "3", "corner_label": "Turn 3 (Raidillon)",
              "who": "Fisichella spins and hits the barrier heavily",
-             "lap": 11, "type": "SC", "point": [761.0, 276.6],
+             "lap": 11, "type": "SC", "point": [1100.0, 878.0],
              "source": "autosport.com / en.wikipedia.org"},
             {"year": 2004, "corner": "straight", "corner_label": "Kemmel Straight",
              "who": "Coulthard hits the back of Klien, debris in bodywork",
-             "lap": 39, "type": "SC", "point": [858.1, 604.0],
+             "lap": 39, "type": "SC", "point": [1270.0, 1377.5],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 2004, "corner": "straight", "corner_label": "Kemmel Straight",
              "who": "Button, rear tyre failure at ~205mph, hits Baumgartner",
-             "lap": 31, "type": "SC", "point": [858.1, 604.0],
+             "lap": 31, "type": "SC", "point": [1270.0, 1377.5],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 2004, "corner": "2", "corner_label": "Turn 2 (Eau Rouge)",
              "who": "Sato/Webber/Pantano/Bruni collide, fire on Bruni's car",
-             "lap": 1, "type": "SC", "point": [687.0, 259.3],
+             "lap": 1, "type": "SC", "point": [998.0, 852.0],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 1998, "corner": "1", "corner_label": "Turn 1 (La Source)",
              "who": "Häkkinen spins, Herbert crashes into him (second start)",
-             "lap": 1, "type": "SC", "point": [439.0, 40.0],
+             "lap": 1, "type": "SC", "point": [582.0, 500.0],
              "source": "grandprix.com / lightsoutblog.com"},
             {"year": 1998, "corner": "1", "corner_label": "Turn 1 (La Source)",
              "who": "13-car pileup on the run out of La Source in the rain "
                     "(first start)", "lap": 1, "type": "REDFLAG",
-             "point": [439.0, 40.0],
+             "point": [582.0, 500.0],
              "source": "formula1.com / en.wikipedia.org"},
         ],
         "incidents_note": ("This isn't every Belgian GP incident on record, "
@@ -1626,40 +1810,47 @@ CIRCUITS = {
         "location": "Silverstone, United Kingdom",
         "corners": 18,
         "length_km": 5.891,
-        "view_box": [0, 0, 1000, 1180],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2025 British Grand Prix -
-        # Circuit Map" PDF (fia.com), gridded and verified corner-by-corner
-        # against actual track-fill pixels (not label text -- this map's
-        # yellow boxes are a separate "FIA Marshal Light No." sequence,
-        # not corner numbers). The Vale/Club double-apex (16-18) needed
-        # particular care: the map draws a second, parallel grey band
-        # there that is pit lane (runs alongside the main straight,
-        # terminates near the Club hairpin at pit entry) rather than a
-        # second piece of track -- resolved via pixel scanning before
-        # placing those points. Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2026
+        # Silverstone Event - Circuit Map" PDF (fia.com) as part of
+        # rebuilding every circuit's map in the new visual format.
+        # Corner-number positions read directly off the PDF's own blue
+        # corner labels (this map's yellow boxes are a separate "FIA
+        # Marshal Light No." sequence, not corner numbers); tight clusters
+        # (3/4/5, 10-14, 16/17/18) individually re-cropped and verified.
+        # Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 368.3, 798.3), ("1", 540.3, 588.9), ("2", 639.0, 596.9),
-            ("3", 787.9, 505.0), ("4", 845.8, 583.9), ("5", 860.5, 457.2),
-            ("6", 485.8, 202.4), ("7", 443.8, 272.5), ("8", 498.8, 91.2),
-            ("9", 837.0, 40.0), ("10", 928.5, 390.0), ("11", 953.7, 426.9),
-            ("12", 934.8, 523.5), ("13", 960.0, 632.6), ("14", 905.9, 681.3),
-            ("15", 578.1, 1136.2), ("16", 443.8, 934.7), ("17", 372.5, 957.8),
-            ("18", 320.0, 876.0),
+            ("SF", 445.0, 1560.0), ("1", 700.0, 1245.0), ("2", 848.0, 1298.0),
+            ("3", 1023.0, 1135.0), ("4", 1098.0, 1283.0), ("5", 1158.0, 1108.0),
+            ("6", 700.0, 765.0), ("7", 603.0, 860.0), ("8", 660.0, 620.0),
+            ("9", 1120.0, 580.0), ("10", 1193.0, 1037.0), ("11", 1275.0, 1095.0),
+            ("12", 1263.0, 1205.0), ("13", 1308.0, 1310.0), ("14", 1147.0, 1375.0),
+            ("15", 815.0, 1935.0), ("16", 565.0, 1690.0), ("17", 505.0, 1775.0),
+            ("18", 395.0, 1615.0),
         ],
         "corner_labels": [
-            ["1", 536, 565], ["2", 635, 575], ["3", 770, 485], ["4", 862, 600],
-            ["5", 880, 455], ["6", 480, 180], ["7", 415, 275], ["8", 495, 68],
-            ["9", 845, 18], ["10", 948, 385], ["11", 972, 425], ["12", 953, 520],
-            ["13", 978, 630], ["14", 884, 690], ["15", 578, 1158],
-            ["16", 418, 930], ["17", 350, 970], ["18", 298, 876],
+            ["1", 700, 1245], ["2", 848, 1298], ["3", 1023, 1135], ["4", 1098, 1283],
+            ["5", 1158, 1108], ["6", 700, 765], ["7", 603, 860], ["8", 660, 620],
+            ["9", 1120, 580], ["10", 1193, 1037], ["11", 1275, 1095], ["12", 1263, 1205],
+            ["13", 1308, 1310], ["14", 1147, 1375], ["15", 815, 1935],
+            ["16", 565, 1690], ["17", 505, 1775], ["18", 395, 1615],
         ],
-        "start_finish": {"x1": 353, "y1": 783, "x2": 384, "y2": 814,
-                          "label_x": 390, "label_y": 825},
+        "start_finish": {"x1": 425, "y1": 1540, "x2": 465, "y2": 1580,
+                          "label_x": 485, "label_y": 1595},
+        # DRS: two zones per the FIA map's own legend ("Detection1 25m
+        # before T3", "Detection2 at T11", "Activation1 30m after T5",
+        # "Activation2 at T14"), marker positions read directly off the
+        # PDF. Speed trap "140m before Turn 15", same way.
+        "drs_zones": [
+            {"detection": [1010.0, 1115.0], "activation": [1080.0, 980.0]},
+            {"detection": [1275.0, 1095.0], "activation": [1147.0, 1375.0]},
+        ],
+        "speed_trap": [895.0, 1780.0],
         # Turn 1 (Abbey) is drawn as a highlighted ring on the page -- the
         # repeat flashpoint (3 named incidents across 3 different eras:
         # 2016/2018/2022, and 3 different caution types).
-        "highlight_point": [540.3, 588.9],
+        "highlight_point": [700.0, 1245.0],
         "headline": "Turn 1 (Abbey) has triggered a real, named caution in "
                      "three different eras — 2016, 2018 and 2022.",
         "dek": ("Nine real, named incidents since 2014, and the clearest "
@@ -1676,39 +1867,39 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "2", "corner_label": "Turn 2 (Farm)",
              "who": "Bortoleto spins, damages rear wing", "lap": 6, "type": "VSC",
-             "point": [639.0, 596.9],
+             "point": [848.0, 1298.0],
              "source": "racefans.net"},
             {"year": 2025, "corner": "4", "corner_label": "Turn 4 (The Loop)",
              "who": "Ocon collides with Lawson", "lap": 1, "type": "VSC",
-             "point": [845.8, 583.9],
+             "point": [1098.0, 1283.0],
              "source": "lightsoutblog.com / medium.com"},
             {"year": 2023, "corner": "straight", "corner_label": "Wellington Straight",
              "who": "Magnussen, power unit fire", "lap": 33, "type": "SC",
-             "point": [673.2, 329.8],
+             "point": [929.0, 936.5],
              "source": "formula1.com"},
             {"year": 2022, "corner": "1", "corner_label": "Turn 1 (Abbey)",
              "who": "Zhou barrel-rolls after contact with Russell/Gasly",
-             "lap": 1, "type": "REDFLAG", "point": [540.3, 588.9],
+             "lap": 1, "type": "REDFLAG", "point": [700.0, 1245.0],
              "source": "motorsport.com / skysports.com"},
             {"year": 2021, "corner": "9", "corner_label": "Turn 9 (Copse)",
              "who": "Verstappen/Hamilton collide", "lap": 1, "type": "REDFLAG",
-             "point": [837.0, 40.0],
+             "point": [1120.0, 580.0],
              "source": "racefans.net / autosport.com"},
             {"year": 2018, "corner": "9", "corner_label": "Turn 9 (Copse)",
              "who": "Grosjean/Sainz collide", "lap": 38, "type": "SC",
-             "point": [837.0, 40.0],
+             "point": [1120.0, 580.0],
              "source": "motorsport.com"},
             {"year": 2018, "corner": "1", "corner_label": "Turn 1 (Abbey)",
              "who": "Ericsson crashes", "lap": 32, "type": "SC",
-             "point": [540.3, 588.9],
+             "point": [700.0, 1245.0],
              "source": "lightsoutblog.com"},
             {"year": 2016, "corner": "1", "corner_label": "Turn 1 (Abbey)",
              "who": "Wehrlein aquaplanes", "lap": 7, "type": "VSC",
-             "point": [540.3, 588.9],
+             "point": [700.0, 1245.0],
              "source": "skysports.com"},
             {"year": 2014, "corner": "5", "corner_label": "Turn 5 (Aintree)",
              "who": "Räikkönen runs wide, crashes, collects Massa", "lap": 1,
-             "type": "REDFLAG", "point": [860.5, 457.2],
+             "type": "REDFLAG", "point": [1158.0, 1108.0],
              "source": "racefans.net / bleacherreport.com"},
         ],
         "incidents_note": ("This isn't every British GP incident since 2014, "
@@ -1733,38 +1924,50 @@ CIRCUITS = {
         "location": "Austin, Texas, United States",
         "corners": 20,
         "length_km": 5.513,
-        "view_box": [0, 0, 1000, 1000],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2022 United States Grand Prix
-        # - Event Notes - Circuit Map v2" PDF, gridded and verified against
-        # actual track-fill pixels, not label text -- this map's yellow
-        # boxes are a separate "FIA Marshal Light No." sequence that
-        # reuses the same digits as the real (blue) corner numbers and
-        # sits right next to them in several places. The Turn 13-18
-        # "snake" (a tight, alternating-direction complex distinct from
-        # the Turn 3-9 esses) was traced pixel-by-pixel along the track
-        # fill itself for exactly this reason. Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2024 United
+        # States Grand Prix - Event Notes - Circuit Map, Pit Lane Drawing
+        # and Red Zones" PDF (fia.com) as part of rebuilding every
+        # circuit's map in the new visual format. Corner-number positions
+        # read directly off the PDF's own blue corner labels -- this map's
+        # yellow boxes are a separate "FIA Marshal Light No." sequence
+        # that reuses the same digits as the real (blue) corner numbers
+        # and sits right next to them in several places; an initial pass
+        # misread Turn 12's position for exactly this reason (confused
+        # with its own nearby yellow panel, well off the real track line)
+        # and was re-cropped and corrected before finalizing. The Turn
+        # 13-18 "snake" was individually re-cropped and verified too.
+        # Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 412.5, 941.5), ("1", 822.8, 929.9), ("2", 701.4, 836.0),
-            ("3", 726.0, 688.7), ("4", 700.0, 633.8), ("5", 728.8, 570.2),
-            ("6", 695.6, 509.5), ("7", 822.8, 454.6), ("8", 834.3, 344.8),
-            ("9", 889.2, 353.5), ("10", 949.9, 261.0), ("11", 960.0, 40.0),
-            ("12", 525.1, 547.1), ("13", 614.7, 613.5), ("14", 568.5, 645.3),
-            ("15", 490.5, 633.8), ("16", 585.8, 685.8), ("17", 608.9, 740.7),
-            ("18", 539.6, 807.1), ("19", 405.2, 784.0), ("20", 320.0, 931.4),
+            ("SF", 355.0, 2070.0), ("1", 990.0, 2040.0), ("2", 840.0, 1890.0),
+            ("3", 912.0, 1625.0), ("4", 828.0, 1535.0), ("5", 932.0, 1445.0),
+            ("6", 852.0, 1300.0), ("7", 1052.0, 1245.0), ("8", 1042.0, 1055.0),
+            ("9", 1160.0, 1105.0), ("10", 1300.0, 935.0), ("11", 1272.0, 520.0),
+            ("12", 605.0, 1395.0), ("13", 745.0, 1468.0), ("14", 670.0, 1550.0),
+            ("15", 475.0, 1535.0), ("16", 640.0, 1628.0), ("17", 680.0, 1710.0),
+            ("18", 607.0, 1777.0), ("19", 345.0, 1740.0), ("20", 215.0, 2035.0),
         ],
         "corner_labels": [
-            ["1", 835, 945], ["2", 670, 846], ["3", 742, 688], ["4", 668, 634],
-            ["5", 746, 570], ["6", 663, 505], ["7", 840, 450], ["8", 826, 325],
-            ["9", 905, 358], ["10", 966, 258], ["11", 975, 30], ["12", 494, 545],
-            ["13", 632, 600], ["14", 572, 622], ["15", 458, 633], ["16", 604, 690],
-            ["17", 626, 745], ["18", 515, 822], ["19", 372, 780], ["20", 288, 918],
+            ["1", 990, 2040], ["2", 840, 1890], ["3", 912, 1625], ["4", 828, 1535],
+            ["5", 932, 1445], ["6", 852, 1300], ["7", 1052, 1245], ["8", 1042, 1055],
+            ["9", 1160, 1105], ["10", 1300, 935], ["11", 1272, 520], ["12", 605, 1395],
+            ["13", 745, 1468], ["14", 670, 1550], ["15", 475, 1535], ["16", 640, 1628],
+            ["17", 680, 1710], ["18", 607, 1777], ["19", 345, 1740], ["20", 215, 2035],
         ],
-        "start_finish": {"x1": 397, "y1": 923, "x2": 428, "y2": 960,
-                          "label_x": 433, "label_y": 968},
+        "start_finish": {"x1": 335, "y1": 2050, "x2": 375, "y2": 2090,
+                          "label_x": 395, "label_y": 2095},
+        # DRS: two zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "180m before Turn 12",
+        # same way.
+        "drs_zones": [
+            {"detection": [1295.0, 870.0], "activation": [1045.0, 835.0]},
+            {"detection": [580.0, 1773.0], "activation": [230.0, 2040.0]},
+        ],
+        "speed_trap": [650.0, 1420.0],
         # Turn 15 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint spanning over a decade (2014, 2025).
-        "highlight_point": [490.5, 633.8],
+        "highlight_point": [475.0, 1535.0],
         "headline": "Turn 15 has caused a real, named Safety Car or VSC "
                      "eleven years apart — 2014 and 2025.",
         "dek": ("Six real, named incidents since COTA's 2013 sophomore "
@@ -1783,27 +1986,27 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "15", "corner_label": "Turn 15",
              "who": "Sainz collides with Antonelli", "lap": 7, "type": "VSC",
-             "point": [490.5, 633.8],
+             "point": [475.0, 1535.0],
              "source": "motorsport.com / racingnews365.com"},
             {"year": 2024, "corner": "19", "corner_label": "Turn 19",
              "who": "Hamilton spins into the gravel (wind gust)", "lap": 2,
-             "type": "SC", "point": [405.2, 784.0],
+             "type": "SC", "point": [345.0, 1740.0],
              "source": "planetf1.com / racefans.net"},
             {"year": 2022, "corner": "19", "corner_label": "Turn 19",
              "who": "Bottas spins into the gravel (wind gust)", "lap": 18,
-             "type": "SC", "point": [405.2, 784.0],
+             "type": "SC", "point": [345.0, 1740.0],
              "source": "thecheckeredflag.co.uk / racefans.net"},
             {"year": 2022, "corner": "12", "corner_label": "Turn 12",
              "who": "Alonso launched airborne into Stroll", "lap": 22,
-             "type": "SC", "point": [525.1, 547.1],
+             "type": "SC", "point": [605.0, 1395.0],
              "source": "planetf1.com / motorsportmagazine.com"},
             {"year": 2014, "corner": "15", "corner_label": "Turn 15",
              "who": "Pérez hits Räikkönen, collects Sutil", "lap": 1,
-             "type": "SC", "point": [490.5, 633.8],
+             "type": "SC", "point": [475.0, 1535.0],
              "source": "motorsportweek.com"},
             {"year": 2013, "corner": "straight", "corner_label": "Back straight",
              "who": "Sutil/Maldonado collide", "lap": 1, "type": "SC",
-             "point": [742.5, 293.6],
+             "point": [938.5, 957.5],
              "source": "formula1.com / crash.net"},
         ],
         "incidents_note": ("Restricted to the Grand Prix itself -- the "
@@ -1830,36 +2033,49 @@ CIRCUITS = {
         "location": "Mexico City, Mexico",
         "corners": 17,
         "length_km": 4.304,
-        "view_box": [0, 0, 1000, 970],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2025 Mexico City Grand Prix -
-        # Event Notes - Circuit Map" PDF, corner-number glyphs (blue)
-        # distinguished from the separate red "Marshal Post" and yellow
-        # "FIA Marshal Light" number sequences that share the same digits
-        # on this map -- each snapped to the nearest actual track-edge
-        # pixel, not the label's own position. The Foro Sol stadium
-        # section (12-17, a tight S-curve into a hairpin) got a dedicated
-        # fine-grid re-read before finalizing. Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2024 Mexico
+        # City Grand Prix - Event Notes - Circuit Map" PDF (fia.com) as
+        # part of rebuilding every circuit's map in the new visual format.
+        # Corner-number glyphs (blue) distinguished from the separate red
+        # "Marshal Post" and yellow "FIA Marshal Light" number sequences
+        # that share the same digits on this map. The Foro Sol stadium
+        # section (12-17, a tight S-curve into a hairpin) was individually
+        # re-cropped and verified. Verified 0 crossings, no degenerate
+        # interior angle.
         "points": [
-            ("SF", 320.0, 803.0), ("1", 441.7, 58.6), ("2", 493.2, 70.9),
-            ("3", 509.7, 40.0), ("4", 881.0, 236.9), ("5", 911.8, 202.9),
-            ("6", 960.2, 268.9), ("7", 764.4, 262.7), ("8", 717.9, 311.2),
-            ("9", 670.5, 333.8), ("10", 645.8, 445.2), ("11", 590.1, 465.9),
-            ("12", 513.8, 804.0), ("13", 412.8, 815.3), ("14", 410.7, 846.3),
-            ("15", 408.7, 869.9), ("16", 398.4, 925.6), ("17", 320.0, 872.0),
+            ("SF", 295.0, 1830.0), ("1", 535.0, 591.0), ("2", 660.0, 630.0),
+            ("3", 655.0, 540.0), ("4", 1292.0, 872.0), ("5", 1340.0, 830.0),
+            ("6", 1448.0, 975.0), ("7", 1097.0, 945.0), ("8", 1023.0, 1035.0),
+            ("9", 947.0, 1035.0), ("10", 868.0, 1065.0), ("11", 795.0, 1135.0),
+            ("12", 710.0, 1305.0), ("13", 463.0, 1855.0), ("14", 565.0, 1930.0),
+            ("15", 470.0, 1965.0), ("16", 510.0, 2095.0), ("17", 420.0, 2015.0),
         ],
         "corner_labels": [
-            ["1", 415, 40], ["2", 505, 92], ["3", 520, 18], ["4", 872, 260],
-            ["5", 922, 180], ["6", 980, 275], ["7", 745, 240], ["8", 735, 335],
-            ["9", 645, 340], ["10", 668, 452], ["11", 566, 470], ["12", 530, 782],
-            ["13", 425, 795], ["14", 434, 848], ["15", 432, 878], ["16", 400, 948],
-            ["17", 336, 880],
+            ["1", 535, 591], ["2", 660, 630], ["3", 655, 540], ["4", 1292, 872],
+            ["5", 1340, 830], ["6", 1448, 975], ["7", 1097, 945], ["8", 1023, 1035],
+            ["9", 947, 1035], ["10", 868, 1065], ["11", 795, 1135], ["12", 710, 1305],
+            ["13", 463, 1855], ["14", 565, 1930], ["15", 470, 1965], ["16", 510, 2095],
+            ["17", 420, 2015],
         ],
-        "start_finish": {"x1": 306, "y1": 787, "x2": 334, "y2": 819,
-                          "label_x": 344, "label_y": 815},
+        "start_finish": {"x1": 275, "y1": 1810, "x2": 315, "y2": 1850,
+                          "label_x": 335, "label_y": 1860},
+        # DRS: two real detection points per the FIA map's own legend
+        # ("Detection1 70m after T9", "Detection2 exit T15") -- Detection2
+        # feeds two activation points further round the lap (Activation2
+        # after T17, Activation3 after T3), so only the two genuine
+        # detections are stored, each paired with its nearest following
+        # activation. Marker positions read directly off the PDF. Speed
+        # trap "234m before Turn 1", same way.
+        "drs_zones": [
+            {"detection": [900.0, 1045.0], "activation": [730.0, 1200.0]},
+            {"detection": [470.0, 1965.0], "activation": [350.0, 1900.0]},
+        ],
+        "speed_trap": [560.0, 700.0],
         # Turn 1 is drawn as a highlighted ring on the page -- the repeat
         # flashpoint (4 named incidents across 2016/2018/2023/2024).
-        "highlight_point": [441.7, 58.6],
+        "highlight_point": [535.0, 591.0],
         "headline": "Turn 1 has triggered a Safety Car or Virtual Safety "
                      "Car in 4 separate years — 2016, 2018, 2023 and 2024.",
         "dek": ("Eight real, named incidents since 2015, and the clearest "
@@ -1878,35 +2094,35 @@ CIRCUITS = {
         "incidents": [
             {"year": 2024, "corner": "1", "corner_label": "Turn 1",
              "who": "Tsunoda/Albon collide, both retire", "lap": 1, "type": "SC",
-             "point": [441.7, 58.6],
+             "point": [535.0, 591.0],
              "source": "formula1.com / gpfans.com / racingnews365.com"},
             {"year": 2023, "corner": "9", "corner_label": "Turn 9",
              "who": "Magnussen crashes heavily, suspension failure", "lap": 33,
-             "type": "REDFLAG", "point": [670.5, 333.8],
+             "type": "REDFLAG", "point": [947.0, 1035.0],
              "source": "en.wikipedia.org"},
             {"year": 2023, "corner": "1", "corner_label": "Turn 1",
              "who": "Leclerc's front-wing endplate breaks off", "lap": 5,
-             "type": "VSC", "point": [441.7, 58.6],
+             "type": "VSC", "point": [535.0, 591.0],
              "source": "en.wikipedia.org"},
             {"year": 2021, "corner": "2", "corner_label": "Turn 2",
              "who": "Tsunoda/Schumacher collide (Ocon wedged between them)",
-             "lap": 1, "type": "SC", "point": [493.2, 70.9],
+             "lap": 1, "type": "SC", "point": [660.0, 630.0],
              "source": "motorsportmagazine.com / espn.com"},
             {"year": 2019, "corner": "2", "corner_label": "Turn 2",
              "who": "Räikkönen/Magnussen contact, debris", "lap": 1,
-             "type": "VSC", "point": [493.2, 70.9],
+             "type": "VSC", "point": [660.0, 630.0],
              "source": "en.wikipedia.org"},
             {"year": 2018, "corner": "1", "corner_label": "Turn 1",
              "who": "Ricciardo retires, hydraulic failure and smoke", "lap": 62,
-             "type": "VSC", "point": [441.7, 58.6],
+             "type": "VSC", "point": [535.0, 591.0],
              "source": "grandprix.com / espn.com / abc.net.au"},
             {"year": 2016, "corner": "1", "corner_label": "Turn 1",
              "who": "Wehrlein punted off by a Sauber", "lap": 1, "type": "SC",
-             "point": [441.7, 58.6],
+             "point": [535.0, 591.0],
              "source": "en.wikipedia.org"},
             {"year": 2015, "corner": "7", "corner_label": "Turn 7",
              "who": "Vettel spins, hits the barriers", "lap": 53, "type": "SC",
-             "point": [764.4, 262.7],
+             "point": [1097.0, 945.0],
              "source": "en.wikipedia.org"},
         ],
         "incidents_note": ("This isn't every Mexican GP incident since "
@@ -1927,37 +2143,52 @@ CIRCUITS = {
         "location": "Singapore",
         "corners": 19,
         "length_km": 4.927,
-        "view_box": [0, 0, 1000, 718],
+        "view_box": [0, 0, 1654, 2100],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
         # Geometry is the CURRENT layout only (raced 2023 onward, post the
         # reconfiguration that removed the old Turns 16-19 loop around the
         # Float at Marina Bay in favour of a straight, and renumbered the
-        # old Turns 20-23 to the new Turns 16-19) -- read directly off the
-        # official FIA "2025 Singapore Grand Prix - Event Notes - Circuit
-        # Map" PDF (fia.com), gridded and verified (corner-number labels
-        # isolated by color and cross-checked against a track-pixel mask).
-        # Verified 0 crossings.
+        # old Turns 20-23 to the new Turns 16-19). Re-derived 2026-12-18
+        # directly off the official FIA "2024 Singapore Grand Prix - Event
+        # Notes - Circuit Map" PDF (fia.com) as part of rebuilding every
+        # circuit's map in the new visual format. Corner-number positions
+        # read directly off the PDF's own blue corner labels; tight
+        # clusters (1-5, 16-19) individually re-cropped and verified.
+        # Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 916.3, 209.5), ("1", 804.1, 40.0), ("2", 771.2, 73.3),
-            ("3", 723.0, 44.2), ("4", 746.8, 127.4), ("5", 835.2, 218.3),
-            ("6", 641.3, 317.1), ("7", 453.9, 286.1), ("8", 431.2, 387.6),
-            ("9", 356.6, 390.0), ("10", 320.0, 590.2), ("11", 407.8, 598.4),
-            ("12", 421.3, 646.6), ("13", 510.6, 677.6), ("14", 465.9, 399.6),
-            ("15", 574.6, 419.9), ("16", 792.7, 329.9), ("17", 820.1, 350.2),
-            ("18", 922.4, 306.6), ("19", 970.0, 264.7),
+            ("SF", 1500.0, 850.0), ("1", 1180.0, 505.0), ("2", 1110.0, 585.0),
+            ("3", 1005.0, 520.0), ("4", 1065.0, 705.0), ("5", 1255.0, 913.0),
+            ("6", 805.0, 1130.0), ("7", 405.0, 1083.0), ("8", 378.0, 1227.0),
+            ("9", 203.0, 1245.0), ("10", 122.0, 1700.0), ("11", 298.0, 1700.0),
+            ("12", 328.0, 1830.0), ("13", 525.0, 1860.0), ("14", 443.0, 1265.0),
+            ("15", 645.0, 1270.0), ("16", 1145.0, 1145.0), ("17", 1225.0, 1180.0),
+            ("18", 1430.0, 1088.0), ("19", 1535.0, 960.0),
         ],
         "corner_labels": [
-            ["1", 815, 21], ["2", 781, 54], ["3", 730, 23], ["4", 757, 108],
-            ["5", 854, 207], ["6", 651, 297], ["7", 433, 280], ["8", 410, 393],
-            ["9", 335, 394], ["10", 303, 604], ["11", 393, 615], ["12", 409, 665],
-            ["13", 503, 698], ["14", 445, 407], ["15", 562, 438], ["16", 815, 328],
-            ["17", 842, 351], ["18", 944, 304], ["19", 991, 260],
+            ["1", 1180, 505], ["2", 1110, 585], ["3", 1005, 520], ["4", 1065, 705],
+            ["5", 1255, 913], ["6", 805, 1130], ["7", 405, 1083], ["8", 378, 1227],
+            ["9", 203, 1245], ["10", 122, 1700], ["11", 298, 1700], ["12", 328, 1830],
+            ["13", 525, 1860], ["14", 443, 1265], ["15", 645, 1270], ["16", 1145, 1145],
+            ["17", 1225, 1180], ["18", 1430, 1088], ["19", 1535, 960],
         ],
-        "start_finish": {"x1": 934, "y1": 196, "x2": 899, "y2": 223,
-                          "label_x": 903, "label_y": 229},
+        "start_finish": {"x1": 1480, "y1": 830, "x2": 1520, "y2": 870,
+                          "label_x": 1540, "label_y": 815},
+        # DRS: three real detection points per the FIA map's own legend
+        # ("Detection1 at T4", "Detection2 102m before T13", "Detection3
+        # 105m after apex T17"), each paired with its nearest following
+        # activation (of the four listed, since one detection can feed
+        # more than one activation further round the lap). Marker
+        # positions read directly off the PDF. Speed trap "150m before
+        # Turn 1", same way.
+        "drs_zones": [
+            {"detection": [1065.0, 705.0], "activation": [1175.0, 850.0]},
+            {"detection": [420.0, 1800.0], "activation": [480.0, 1790.0]},
+            {"detection": [1290.0, 1150.0], "activation": [1535.0, 960.0]},
+        ],
+        "speed_trap": [1220.0, 460.0],
         # Turn 1 is drawn as a highlighted ring -- the only corner with
         # more than one same-corner Safety Car in the modern-numbering era.
-        "highlight_point": [804.1, 40.0],
+        "highlight_point": [1180.0, 505.0],
         "headline": "Turn 1 has triggered a full Safety Car twice — a "
                      "first-lap pileup in 2017 and a suspension-breaking "
                      "clash in 2019 — and it's still the only corner at "
@@ -1978,36 +2209,36 @@ CIRCUITS = {
         "incidents": [
             {"year": 2022, "corner": "10", "corner_label": "Turn 10",
              "who": "Tsunoda crashes into the barrier", "lap": 36, "type": "SC",
-             "point": [320.0, 590.2],
+             "point": [122.0, 1700.0],
              "source": "en.wikipedia.org / racefans.net"},
             {"year": 2022, "corner": "8", "corner_label": "Turn 8",
              "who": "Albon hits the wall, loses front wing", "lap": 26,
-             "type": "VSC", "point": [431.2, 387.6],
+             "type": "VSC", "point": [378.0, 1227.0],
              "source": "gpfans.com / en.wikipedia.org"},
             {"year": 2022, "corner": "4", "corner_label": "Turn 4",
              "who": "Zhou and Latifi collide, both retire", "lap": 7,
-             "type": "SC", "point": [746.8, 127.4],
+             "type": "SC", "point": [1065.0, 705.0],
              "source": "lightsoutblog.com / en.wikipedia.org"},
             {"year": 2019, "corner": "1", "corner_label": "Turn 1",
              "who": "Kvyat and Räikkönen collide, suspension broken", "lap": 50,
-             "type": "SC", "point": [804.1, 40.0],
+             "type": "SC", "point": [1180.0, 505.0],
              "source": "en.wikipedia.org"},
             {"year": 2019, "corner": "8", "corner_label": "Turn 8",
              "who": "Grosjean clips Russell into the wall", "lap": 34,
-             "type": "SC", "point": [431.2, 387.6],
+             "type": "SC", "point": [378.0, 1227.0],
              "source": "en.wikipedia.org"},
             {"year": 2018, "corner": "3", "corner_label": "Turn 3",
              "who": "Pérez and Ocon collide, Ocon into the wall", "lap": 1,
-             "type": "SC", "point": [723.0, 44.2],
+             "type": "SC", "point": [1005.0, 520.0],
              "source": "racefans.net / autosport.com"},
             {"year": 2017, "corner": "1", "corner_label": "Turn 1",
              "who": "Vettel/Räikkönen/Verstappen chain-reaction pileup "
                     "(Alonso also collected)", "lap": 1, "type": "SC",
-             "point": [804.1, 40.0],
+             "point": [1180.0, 505.0],
              "source": "racefans.net / espn.co.uk / motorsport.com"},
             {"year": 2009, "corner": "14", "corner_label": "Turn 14",
              "who": "Sutil and Heidfeld collide, Heidfeld eliminated", "lap": 20,
-             "type": "SC", "point": [465.9, 399.6],
+             "type": "SC", "point": [443.0, 1265.0],
              "source": "lightsoutblog.com / en.wikipedia.org"},
         ],
         "incidents_note": ("Restricted to the current 19-turn layout raced "
@@ -2046,34 +2277,47 @@ CIRCUITS = {
         "location": "Las Vegas, Nevada, USA",
         "corners": 17,
         "length_km": 6.201,
-        "view_box": [0, 0, 1000, 1300],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2023 Las Vegas Grand Prix -
-        # Event Notes - Circuit Map V3" PDF (fia.com), corner numbers
-        # isolated by color (blue "Corner Numbers") -- this map has a
-        # second, similarly placed yellow "FIA Marshal Light No." sequence
-        # that sits right next to several real corners, easy to misread as
-        # a corner number. Verified 0 crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2024 Las
+        # Vegas Grand Prix - Event Notes - Circuit Map and Red Zones" PDF
+        # (fia.com) as part of rebuilding every circuit's map in the new
+        # visual format. Corner numbers isolated by color (blue "Corner
+        # Numbers") -- this map has a second, similarly placed yellow "FIA
+        # Marshal Light No." sequence that sits right next to several real
+        # corners; Turn 13 in particular is a very subtle kink on the long
+        # back straight with no yellow panel anywhere near it, found only
+        # by re-cropping the whole straight after an initial pass missed
+        # it entirely. Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 831.7, 1163.0), ("1", 970.0, 1046.3), ("2", 917.7, 1005.6),
-            ("3", 816.7, 1100.8), ("4", 763.7, 1001.9), ("5", 761.2, 484.8),
-            ("6", 901.0, 457.6), ("7", 930.1, 350.5), ("8", 922.8, 316.0),
-            ("9", 951.9, 265.1), ("10", 690.4, 230.6), ("11", 588.7, 81.8),
-            ("12", 438.0, 40.0), ("13", 392.6, 437.6), ("14", 320.0, 1196.6),
-            ("15", 370.8, 1218.4), ("16", 425.3, 1253.0), ("17", 806.6, 1225.6),
+            ("SF", 945.0, 1970.0), ("1", 1140.0, 1960.0), ("2", 1070.0, 1760.0),
+            ("3", 950.0, 1815.0), ("4", 840.0, 1865.0), ("5", 815.0, 1130.0),
+            ("6", 1050.0, 1135.0), ("7", 1140.0, 1000.0), ("8", 1050.0, 960.0),
+            ("9", 1125.0, 828.0), ("10", 685.0, 805.0), ("11", 630.0, 600.0),
+            ("12", 390.0, 525.0), ("13", 185.0, 1100.0), ("14", 165.0, 2070.0),
+            ("15", 270.0, 2035.0), ("16", 300.0, 2125.0), ("17", 895.0, 2125.0),
         ],
         "corner_labels": [
-            ["1", 992, 1040], ["2", 917, 985], ["3", 792, 1108], ["4", 733, 1000],
-            ["5", 733, 484], ["6", 927, 462], ["7–8", 958, 330], ["9", 980, 260],
-            ["10", 686, 206], ["11", 588, 58], ["12", 408, 20], ["13", 364, 437],
-            ["14", 290, 1197], ["15", 368, 1244], ["16", 425, 1279], ["17", 806, 1250],
+            ["1", 1140, 1960], ["2", 1070, 1760], ["3", 950, 1815], ["4", 840, 1865],
+            ["5", 815, 1130], ["6", 1050, 1135], ["7", 1140, 1000], ["8", 1050, 960],
+            ["9", 1125, 828], ["10", 685, 805], ["11", 630, 600], ["12", 390, 525],
+            ["13", 185, 1100], ["14", 165, 2070], ["15", 270, 2035], ["16", 300, 2125],
+            ["17", 895, 2125],
         ],
-        "start_finish": {"x1": 820.6, "y1": 1153.0, "x2": 842.8, "y2": 1173.0,
-                          "label_x": 857, "label_y": 1186},
+        "start_finish": {"x1": 925, "y1": 1950, "x2": 965, "y2": 1990,
+                          "label_x": 985, "label_y": 1935},
+        # DRS: two zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "140m before Turn 14",
+        # same way.
+        "drs_zones": [
+            {"detection": [1075.0, 1750.0], "activation": [835.0, 1700.0]},
+            {"detection": [235.0, 1075.0], "activation": [210.0, 1325.0]},
+        ],
+        "speed_trap": [235.0, 1920.0],
         # Turn 1 is drawn as a highlighted ring on the page -- the one
         # real repeat this young circuit has produced (2023 and 2025,
         # both on the opening lap).
-        "highlight_point": [970.0, 1046.3],
+        "highlight_point": [1140.0, 1960.0],
         "headline": "Turn 1 has triggered a caution in 2 of Las Vegas's "
                      "first 3 races — both times on the opening lap.",
         "dek": ("Las Vegas has only run three Grands Prix since its "
@@ -2095,23 +2339,23 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "14", "corner_label": "Turn 14",
              "who": "Albon clips Hamilton, front-wing debris", "lap": 16,
-             "type": "VSC", "point": [320.0, 1196.6],
+             "type": "VSC", "point": [165.0, 2070.0],
              "source": "racefans.net / athlonsports.com"},
             {"year": 2025, "corner": "1", "corner_label": "Turn 1",
              "who": "Lawson, damaged in Turn 1 collision with Piastri, pits",
-             "lap": 2, "type": "VSC", "point": [970.0, 1046.3],
+             "lap": 2, "type": "VSC", "point": [1140.0, 1960.0],
              "source": "en.wikipedia.org / nzherald.co.nz"},
             {"year": 2023, "corner": "12", "corner_label": "Turn 12",
              "who": "Verstappen/Russell collide fighting for position",
-             "lap": 26, "type": "SC", "point": [438.0, 40.0],
+             "lap": 26, "type": "SC", "point": [390.0, 525.0],
              "source": "formula1.com / racefans.net / autosport.com"},
             {"year": 2023, "corner": "11", "corner_label": "Turn 11",
              "who": "Norris crashes heavily", "lap": 3, "type": "SC",
-             "point": [588.7, 81.8],
+             "point": [630.0, 600.0],
              "source": "formula1.com / autosport.com"},
             {"year": 2023, "corner": "1", "corner_label": "Turn 1",
              "who": "Alonso spins, collects Bottas (Pérez/Sainz also tangle)",
-             "lap": 1, "type": "VSC", "point": [970.0, 1046.3],
+             "lap": 1, "type": "VSC", "point": [1140.0, 1960.0],
              "source": "gpfans.com / racefans.net"},
         ],
         "incidents_note": ("Las Vegas has only run three Grands Prix "
@@ -2138,36 +2382,47 @@ CIRCUITS = {
         "location": "São Paulo, Brazil",
         "corners": 15,
         "length_km": 4.309,
-        "view_box": [0, 0, 1000, 1100],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Read directly off the official FIA "2022 Brazilian Grand Prix -
-        # Event Notes - Circuit Map, Pit Lane Drawing and Red Zone" PDF
-        # (fia.com), gridded and read corner-by-corner off the actual
-        # track-edge pixels. The map's blue corner numbers (1-15) were
-        # kept carefully separate from its yellow "FIA Marshal Light
-        # Number" boxes (a different, unrelated sequence). Verified 0
-        # crossings.
+        # Re-derived 2026-12-18 directly off the official FIA "2024 São
+        # Paulo Grand Prix - Event Notes - Circuit Map, Pit Lane Drawing
+        # and Red Zones" PDF (fia.com) as part of rebuilding every
+        # circuit's map in the new visual format. The map's blue corner
+        # numbers (1-15) were kept carefully separate from its yellow "FIA
+        # Marshal Light Number" boxes (a different, unrelated sequence);
+        # corners 10 and 12 in particular have no yellow panel anywhere
+        # near their real position and were found only by re-cropping
+        # wider after an initial pass misplaced both. Verified 0
+        # crossings, no degenerate interior angle.
         "points": [
-            ("SF", 364.4, 724.4), ("1", 458.7, 1056.9), ("2", 558.2, 1001.7),
-            ("3", 650.7, 1046.2), ("4", 960.0, 338.7), ("5", 824.9, 292.4),
-            ("6", 540.4, 648.0), ("7", 417.8, 576.9), ("8", 355.6, 424.0),
-            ("9", 504.9, 463.1), ("10", 419.6, 192.9), ("11", 576.0, 278.2),
-            ("12", 736.0, 96.9), ("13", 636.4, 40.0), ("14", 398.2, 93.3),
-            ("15", 320.0, 530.7),
+            ("SF", 735.0, 1430.0), ("1", 855.0, 1945.0), ("2", 955.0, 1865.0),
+            ("3", 1090.0, 1790.0), ("4", 1490.0, 930.0), ("5", 1245.0, 860.0),
+            ("6", 905.0, 1355.0), ("7", 760.0, 1250.0), ("8", 690.0, 1070.0),
+            ("9", 880.0, 1108.0), ("10", 755.0, 765.0), ("11", 985.0, 895.0),
+            ("12", 1230.0, 620.0), ("13", 1035.0, 538.0), ("14", 705.0, 675.0),
+            ("15", 585.0, 1188.0),
         ],
         "corner_labels": [
-            ["1", 468, 1076], ["2", 520, 965], ["3", 672, 1078],
-            ["4", 978, 313], ["5", 845, 258], ["6", 520, 690],
-            ["7", 388, 600], ["8", 322, 438], ["9", 530, 490],
-            ["10", 398, 163], ["11", 606, 300], ["12", 762, 73],
-            ["13", 636, 14], ["14", 383, 58], ["15", 288, 555],
+            ["1", 855, 1945], ["2", 955, 1865], ["3", 1090, 1790],
+            ["4", 1490, 930], ["5", 1245, 860], ["6", 905, 1355],
+            ["7", 760, 1250], ["8", 690, 1070], ["9", 880, 1108],
+            ["10", 755, 765], ["11", 985, 895], ["12", 1230, 620],
+            ["13", 1035, 538], ["14", 705, 675], ["15", 585, 1188],
         ],
-        "start_finish": {"x1": 345, "y1": 719, "x2": 384, "y2": 730,
-                          "label_x": 400, "label_y": 735},
+        "start_finish": {"x1": 715, "y1": 1410, "x2": 755, "y2": 1450,
+                          "label_x": 775, "label_y": 1460},
+        # DRS: two zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "90m before Turn 1", same
+        # way.
+        "drs_zones": [
+            {"detection": [955.0, 1865.0], "activation": [1150.0, 1750.0]},
+            {"detection": [900.0, 560.0], "activation": [650.0, 1000.0]},
+        ],
+        "speed_trap": [790.0, 1700.0],
         # Turn 1 (Senna S) is drawn as a highlighted ring -- the repeat
         # flashpoint (5 named incidents across 3 of the last 5 years,
         # twice needing two separate cautions in the very same race).
-        "highlight_point": [458.7, 1056.9],
+        "highlight_point": [855.0, 1945.0],
         "headline": "Turn 1 (Senna S) has caused a Safety Car, VSC or Red "
                      "Flag in 3 of the last 5 São Paulo Grands Prix — and "
                      "twice, in 2021 and again in 2025, it happened not "
@@ -2190,86 +2445,86 @@ CIRCUITS = {
         "incidents": [
             {"year": 2025, "corner": "1", "corner_label": "Turn 1 (Senna S)",
              "who": "Piastri hits Antonelli, who ricochets into Leclerc",
-             "lap": 8, "type": "VSC", "point": [458.7, 1056.9],
+             "lap": 8, "type": "VSC", "point": [855.0, 1945.0],
              "source": "formula1.com"},
             {"year": 2025, "corner": "1", "corner_label": "Turn 1 (Senna S)",
              "who": "Bortoleto crashes after contact with Stroll", "lap": 4,
-             "type": "SC", "point": [458.7, 1056.9],
+             "type": "SC", "point": [855.0, 1945.0],
              "source": "formula1.com / en.wikipedia.org"},
             {"year": 2024, "corner": "8", "corner_label": "Turn 8",
              "who": "Sainz spins into the wall, aquaplaning", "lap": 39,
-             "type": "SC", "point": [355.6, 424.0],
+             "type": "SC", "point": [690.0, 1070.0],
              "source": "motorsportweek.com"},
             {"year": 2024, "corner": "1", "corner_label": "Turn 1",
              "who": "Hülkenberg spins", "lap": 28, "type": "VSC",
-             "point": [458.7, 1056.9], "source": "en.wikipedia.org"},
+             "point": [855.0, 1945.0], "source": "en.wikipedia.org"},
             {"year": 2023, "corner": "1", "corner_label": "Turn 1",
              "who": "Albon, Magnussen and Hülkenberg collide, tyre barrier "
                     "damaged", "lap": 1, "type": "REDFLAG",
-             "point": [458.7, 1056.9],
+             "point": [855.0, 1945.0],
              "source": "formula1.com / motorsport.com"},
             {"year": 2022, "corner": "8", "corner_label": "Turn 8",
              "who": "Ricciardo tips Magnussen into a spin, both retire",
-             "lap": 1, "type": "SC", "point": [355.6, 424.0],
+             "lap": 1, "type": "SC", "point": [690.0, 1070.0],
              "source": "formula1.com"},
             {"year": 2021, "corner": "1", "corner_label": "Turn 1",
              "who": "Schumacher hits Räikkönen's rear tyre on the restart",
-             "lap": 12, "type": "VSC", "point": [458.7, 1056.9],
+             "lap": 12, "type": "VSC", "point": [855.0, 1945.0],
              "source": "formula1.com"},
             {"year": 2021, "corner": "1", "corner_label": "Turn 1",
              "who": "Tsunoda and Stroll collide, debris SC", "lap": 6,
-             "type": "SC", "point": [458.7, 1056.9], "source": "formula1.com"},
+             "type": "SC", "point": [855.0, 1945.0], "source": "formula1.com"},
             {"year": 2019, "corner": "straight",
              "corner_label": "Back straight (Reta Oposta)",
              "who": "Leclerc and Vettel, Ferrari teammates, collide fighting "
                     "each other", "lap": 66, "type": "SC",
-             "point": [774.4, 763.2], "source": "en.wikipedia.org"},
+             "point": [1250.0, 1446.0], "source": "en.wikipedia.org"},
             {"year": 2017, "corner": "2", "corner_label": "Turn 2 (Senna S)",
              "who": "Vandoorne hits Ricciardo; Grosjean and Ocon also "
                     "collide", "lap": 1, "type": "SC",
-             "point": [558.2, 1001.7], "source": "gtplanet.net"},
+             "point": [955.0, 1865.0], "source": "gtplanet.net"},
             {"year": 2016, "corner": "straight", "corner_label": "Pit straight",
              "who": "Massa crashes near the pit entry", "lap": 49,
-             "type": "SC", "point": [364.4, 724.4],
+             "type": "SC", "point": [735.0, 1430.0],
              "source": "en.wikipedia.org / lightsoutblog.com"},
             {"year": 2016, "corner": "straight", "corner_label": "Pit straight",
              "who": "Räikkönen spins and hits the wall in the rain",
-             "lap": 19, "type": "REDFLAG", "point": [364.4, 724.4],
+             "lap": 19, "type": "REDFLAG", "point": [735.0, 1430.0],
              "source": "en.wikipedia.org"},
             {"year": 2016, "corner": "straight", "corner_label": "Pit straight",
              "who": "Ericsson crashes", "lap": 13, "type": "SC",
-             "point": [364.4, 724.4], "source": "en.wikipedia.org"},
+             "point": [735.0, 1430.0], "source": "en.wikipedia.org"},
             {"year": 2012, "corner": "straight",
              "corner_label": "Start/finish straight",
              "who": "di Resta crashes; race finishes behind the Safety Car",
-             "lap": 68, "type": "SC", "point": [364.4, 724.4],
+             "lap": 68, "type": "SC", "point": [735.0, 1430.0],
              "source": "en.wikipedia.org"},
             {"year": 2010, "corner": "2", "corner_label": "Turn 2 (Senna S)",
              "who": "Liuzzi's suspension fails, hits the barrier", "lap": 51,
-             "type": "SC", "point": [558.2, 1001.7],
+             "type": "SC", "point": [955.0, 1865.0],
              "source": "en.wikipedia.org"},
             {"year": 2008, "corner": "2", "corner_label": "Turn 2 (Senna S)",
              "who": "Rosberg hits Coulthard into Nakajima; Piquet crashes at "
                     "the next corner", "lap": 1, "type": "SC",
-             "point": [558.2, 1001.7], "source": "en.wikipedia.org"},
+             "point": [955.0, 1865.0], "source": "en.wikipedia.org"},
             {"year": 2003, "corner": "3", "corner_label": "Turn 3 (Curva do Sol)",
              "who": "Button crashes heavily into the barrier", "lap": 33,
-             "type": "SC", "point": [650.7, 1046.2],
+             "type": "SC", "point": [1090.0, 1790.0],
              "source": "en.wikipedia.org"},
             {"year": 2003, "corner": "3", "corner_label": "Turn 3 (Curva do Sol)",
              "who": "Schumacher aquaplanes, narrowly avoiding the recovery "
                     "crane", "lap": 27, "type": "SC",
-             "point": [650.7, 1046.2], "source": "en.wikipedia.org"},
+             "point": [1090.0, 1790.0], "source": "en.wikipedia.org"},
             {"year": 2003, "corner": "straight",
              "corner_label": "Start/finish straight",
              "who": "Firman's suspension fails, collects Panis at ~190mph",
-             "lap": 18, "type": "SC", "point": [364.4, 724.4],
+             "lap": 18, "type": "SC", "point": [735.0, 1430.0],
              "source": "en.wikipedia.org"},
             {"year": 1993, "corner": "straight",
              "corner_label": "Start/finish straight",
              "who": "Katayama and Suzuki crash in the rain -- one of the "
                     "first Safety Car deployments of F1's modern era",
-             "lap": 27, "type": "SC", "point": [364.4, 724.4],
+             "lap": 27, "type": "SC", "point": [735.0, 1430.0],
              "source": "en.wikipedia.org"},
         ],
         "incidents_note": ("This isn't every Brazilian/São Paulo GP caution "
@@ -2295,46 +2550,54 @@ CIRCUITS = {
         "location": "Madrid, Spain",
         "corners": 22,
         "length_km": 5.414,
-        "view_box": [0, 0, 1000, 480],
+        "view_box": [0, 0, 1654, 2200],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
-        # Madring debuted on the calendar in September 2026 (Spanish GP
-        # moved here from Barcelona-Catalunya) -- no official FIA
-        # circuit-map PDF could be located for it. Geometry instead read
-        # directly off a vector circuit diagram on Wikimedia Commons
-        # (File:Madring_Formula_1_Circuit.svg) that encodes both the track
-        # outline AND a labeled apex marker with exact coordinates for
-        # every numbered corner in the same coordinate space as the
-        # outline -- verified by tracing each apex marker against the
-        # outline path's own point list (not a freehand trace),
-        # corroborated against independent prose (madring.com, Wikipedia):
-        # "La Monumental" banked corner = Turn 12, "El Búnker" = Turn 8,
-        # "Las Enlazadas de Valdebebas" = Turns 14-16, all matching where
-        # those turns land here. Verified 0 self-intersections.
+        # Re-derived 2026-12-18 directly off the official FIA "2026 Madrid
+        # Event - Circuit Map" PDF (fia.com) -- not located in the prior
+        # session that first built this entry, which fell back to a
+        # Wikimedia vector diagram instead; this PDF is the authoritative
+        # source and takes priority. Corner-number positions read directly
+        # off the PDF's own blue corner labels. Turn 18 is a genuinely
+        # subtle, barely-perceptible kink on the 17->19 run with no blue
+        # label visible at all in the rendered map (confirmed by directly
+        # re-cropping that exact stretch) -- its position is interpolated
+        # along that run at the same proportion the prior session's
+        # Wikimedia-sourced geometry placed it, flagged here as the one
+        # genuinely estimated point in this entry rather than a real
+        # pixel read. Verified 0 crossings, no degenerate interior angle.
         "points": [
-            ("SF", 364.6, 377.8), ("1", 338.7, 225.0), ("2", 321.2, 220.7),
-            ("3", 320.0, 176.0), ("4", 529.0, 59.1), ("5", 605.6, 77.5),
-            ("5a", 615.6, 71.7), ("6", 626.2, 76.4), ("7", 728.6, 40.0),
-            ("8", 748.0, 53.7), ("9", 775.5, 41.9), ("10", 835.9, 42.2),
-            ("11", 869.6, 70.0), ("12", 960.0, 95.1), ("13", 792.8, 66.4),
-            ("14", 747.9, 114.9), ("15", 670.0, 133.6), ("16", 660.9, 195.9),
-            ("17", 670.6, 218.8), ("18", 603.8, 263.6), ("19", 596.5, 331.6),
-            ("20", 477.4, 363.4), ("20a", 482.4, 375.4), ("21", 486.6, 415.3),
-            ("22", 382.2, 437.5),
+            ("SF", 1133.0, 1822.0), ("1", 790.0, 1933.0), ("2", 778.0, 2010.0),
+            ("3", 630.0, 1978.0), ("4", 395.0, 1480.0), ("5", 475.0, 1312.0),
+            ("5a", 425.0, 1303.0), ("6", 470.0, 1260.0), ("7", 345.0, 1045.0),
+            ("8", 375.0, 990.0), ("9", 390.0, 915.0), ("10", 358.0, 770.0),
+            ("11", 430.0, 727.0), ("12", 485.0, 525.0), ("13", 435.0, 890.0),
+            ("14", 510.0, 993.0), ("15", 555.0, 1190.0), ("16", 705.0, 1223.0),
+            ("17", 798.0, 1160.0), ("18", 931.0, 1260.0), ("19", 1045.0, 1320.0),
+            ("20", 1115.0, 1650.0), ("20a", 1155.0, 1613.0), ("21", 1220.0, 1628.0),
+            ("22", 1295.0, 1873.0),
         ],
         "corner_labels": [
-            ["1", 358, 217], ["2", 308, 240], ["3", 305, 170], ["4", 529, 30],
-            ["5", 590, 100], ["5a", 616, 46], ["6", 634, 100], ["7", 731, 14],
-            ["8", 747, 78], ["9", 768, 16], ["10", 850, 20], ["11", 875, 92],
-            ["12", 985, 96], ["13", 797, 90], ["14", 756, 140], ["15", 648, 125],
-            ["16", 638, 202], ["17", 692, 226], ["18", 620, 281], ["19", 618, 341],
-            ["20", 455, 358], ["20a", 510, 380], ["21", 508, 429], ["22", 378, 461],
+            ["1", 790, 1933], ["2", 778, 2010], ["3", 630, 1978], ["4", 395, 1480],
+            ["5", 475, 1312], ["5a", 425, 1303], ["6", 470, 1260], ["7", 345, 1045],
+            ["8", 375, 990], ["9", 390, 915], ["10", 358, 770], ["11", 430, 727],
+            ["12", 485, 525], ["13", 435, 890], ["14", 510, 993], ["15", 555, 1190],
+            ["16", 705, 1223], ["17", 798, 1160], ["18", 931, 1260], ["19", 1045, 1320],
+            ["20", 1115, 1650], ["20a", 1155, 1613], ["21", 1220, 1628], ["22", 1295, 1873],
         ],
-        "start_finish": {"x1": 350, "y1": 363, "x2": 380, "y2": 393,
-                          "label_x": 390, "label_y": 400},
+        "start_finish": {"x1": 1113, "y1": 1802, "x2": 1153, "y2": 1842,
+                          "label_x": 1170, "label_y": 1790},
+        # DRS: two zones per the FIA map's own legend, marker positions
+        # read directly off the PDF. Speed trap "160m before Turn 5", same
+        # way.
+        "drs_zones": [
+            {"detection": [800.0, 1935.0], "activation": [570.0, 1950.0]},
+            {"detection": [1250.0, 1820.0], "activation": [1290.0, 1890.0]},
+        ],
+        "speed_trap": [450.0, 1400.0],
         # Turn 20 is drawn as a highlighted ring on the page -- Madring's
         # ONLY named incident so far (one race run to date), not a repeat
         # pattern.
-        "highlight_point": [477.4, 363.4],
+        "highlight_point": [1115.0, 1650.0],
         "headline": "Madring's debut Grand Prix needed one Virtual Safety "
                      "Car — too new to show a pattern yet.",
         "dek": ("Madring hosted its first Grand Prix in September 2026 "
@@ -2351,7 +2614,7 @@ CIRCUITS = {
         "incidents": [
             {"year": 2026, "corner": "20", "corner_label": "Turn 20",
              "who": "Stroll crashes, brake failure", "lap": 14, "type": "VSC",
-             "point": [477.4, 363.4],
+             "point": [1115.0, 1650.0],
              "source": "formula1.com / espn.com.au"},
         ],
         "incidents_note": ("Madring's entire Grand Prix history is one "
@@ -2377,34 +2640,65 @@ CIRCUITS = {
         "location": "Abu Dhabi, United Arab Emirates",
         "corners": 16,
         "length_km": 5.281,
-        "view_box": [0, 0, 1000, 1401],
+        "view_box": [0, 0, 1920, 980],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
         # Geometry is the CURRENT layout only (raced 2021 onward, post the
         # reconfiguration that merged the old Turns 4-6 into a single Turn
         # 5 hairpin, replaced the old Turns 11-14 marina/hotel section
         # with a sweeping banked curve, and opened up the old Turns
-        # 18-20) -- read directly off the official FIA "2025 Abu Dhabi
-        # Grand Prix - Event Notes - Circuit Map" PDF, using the PDF's own
-        # vector text coordinates for each corner-number label (not a
-        # pixel-grid guess), cross-checked against a gridded high-res
-        # render. Verified 0 crossings.
+        # 18-20) -- re-derived 2026-12-18 from a real, labelled circuit-
+        # map image (corner numbers, DRS detection zones, speed trap) the
+        # user supplied directly, after the previous version's Turn 9 was
+        # found to be badly wrong: an 0.09-degree interior angle --
+        # effectively a degenerate spike straight out to a point and back,
+        # not a real corner -- found by comparing every circuit's sharpest
+        # real corner via check_circuit_geometry.py; the next-sharpest
+        # real corner on the whole calendar, Madring's Turn 12, is 5.78
+        # degrees, and every genuine hairpin elsewhere (Monaco, Montreal,
+        # Catalunya) sits in the 10-26 degree range. Every corner was
+        # re-plotted from the new image, not just Turn 9, since Turn 5/6
+        # were ALSO found swapped in the old data (it put the long back
+        # straight's END at a mislabelled "Turn 5" sitting at the peak;
+        # the real layout -- confirmed separately against F1.com's own
+        # circuit guide -- has Turn 5 BEFORE that straight, feeding it,
+        # and Turn 6 AFTER it, at the peak, matching this image's own
+        # numbering). This is a schematic fan map, not a precision FIA
+        # vector PDF -- positions are read directly off its corner-number
+        # labels, not independently gridded survey data the way some other
+        # circuits in this file are. Verified 0 crossings and no
+        # outlier/degenerate interior angle via check_circuit_geometry.py.
         "points": [
-            ("SF", 547.5, 765.1), ("1", 851.1, 751.0), ("2", 842.1, 555.2),
-            ("3", 706.4, 467.0), ("4", 697.0, 319.1), ("5", 662.4, 40.0),
-            ("6", 320.0, 929.2), ("7", 399.1, 910.8), ("8", 463.1, 1066.8),
-            ("9", 960.0, 1361.0), ("10", 763.8, 1244.4), ("11", 678.3, 1186.8),
-            ("12", 660.2, 1114.6), ("13", 713.3, 1061.6), ("14", 723.5, 964.2),
-            ("15", 511.8, 972.7), ("16", 405.9, 823.1),
+            ("SF", 925, 480), ("1", 845, 895), ("2", 1150, 880),
+            ("3", 1230, 645), ("4", 1460, 780), ("5", 1880, 750),
+            ("6", 790, 90), ("7", 715, 170), ("8", 555, 290),
+            ("9", 55, 795), ("10", 300, 635), ("11", 360, 555),
+            ("12", 515, 460), ("13", 460, 640), ("14", 625, 670),
+            ("15", 690, 355), ("16", 810, 285),
         ],
         "corner_labels": [
-            ["1", 874, 739], ["2", 857, 534], ["3", 711, 441], ["4", 700, 293],
-            ["5", 663, 14], ["6", 295, 935], ["7", 374, 917], ["8", 446, 1087],
-            ["9", 974, 1383], ["10", 772, 1269], ["11", 681, 1213],
-            ["12", 662, 1141], ["13", 722, 1086], ["14", 739, 985],
-            ["15", 493, 990], ["16", 380, 820],
+            ["1", 845, 920], ["2", 1150, 905], ["3", 1255, 640], ["4", 1460, 805],
+            ["5", 1900, 745], ["6", 790, 65], ["7", 690, 165], ["8", 525, 285],
+            ["9", 25, 800], ["10", 270, 645], ["11", 335, 540],
+            ["12", 520, 435], ["13", 435, 650], ["14", 640, 695],
+            ["15", 695, 330], ["16", 825, 260],
         ],
-        "start_finish": {"x1": 544, "y1": 745, "x2": 551, "y2": 785,
-                          "label_x": 558, "label_y": 792},
+        "start_finish": {"x1": 905, "y1": 470, "x2": 945, "y2": 490,
+                          "label_x": 955, "label_y": 485},
+        # DRS zones per the 2025-season F1Technical preview (the last season
+        # DRS, rather than 2026's different "Straight Mode" system, applied
+        # here -- this page uses DRS terminology throughout, matching the
+        # reference image): zone 1 detection 250m before Turn 5 (on the 4->5
+        # approach, interpolated at 75% of that segment), zone 2 detection
+        # 50m after Turn 7 (on the 7->8 run, interpolated at 15%). Only the
+        # detection point renders today; activation is kept for future use.
+        "drs_zones": [
+            {"detection": [1775, 758], "activation": [1636, 735]},
+            {"detection": [691, 188], "activation": [655, 221]},
+        ],
+        # No speed_trap -- no reliably CURRENT location found (the only
+        # source is a pre-reconfiguration article describing the old,
+        # pre-2021 layout); left off rather than guessed, same discipline
+        # as incidents_note below.
         # No highlight_point -- there's no genuine repeat-corner pattern in
         # the verified data (only one placeable race incident exists on
         # the current layout). Forcing a highlight ring on a single-
@@ -2428,7 +2722,7 @@ CIRCUITS = {
             {"year": 2021, "corner": "14", "corner_label": "Turn 14",
              "who": "Latifi crashes fighting Schumacher for 15th, dirty "
                     "tyres after running wide at Turn 9", "lap": 53,
-             "type": "SC", "point": [723.5, 964.2],
+             "type": "SC", "point": [625, 670],
              "source": "en.wikipedia.org"},
         ],
         "incidents_note": ("Restricted to the current 16-turn layout "
@@ -2464,40 +2758,45 @@ CIRCUITS = {
         "location": "Lusail, Qatar",
         "corners": 16,
         "length_km": 5.419,
-        "view_box": [0, 0, 1000, 570],
+        "view_box": [0, 0, 1654, 2000],
         # (label, x, y) -- "SF" is start/finish, others are corner numbers.
         # Geometry is the current 16-turn Grand Prix layout raced 2023
-        # onward. No FIA circuit-map PDF could be reached this session
-        # (search tooling failures, not a missing document) -- read
-        # instead off Formula 1's own official media circuit-map image
-        # (media.formula1.com, numbered 1-16, sector-colored), gridded at
-        # 3x zoom per corner cluster, each point snapped to where the
-        # colored centerline itself bends, not the label-bubble text
-        # position. Same underlying source reliability as an FIA map
-        # (F1's own official numbered diagram) but disclosed here as a
-        # substitution, not literally the FIA document. Verified 0
-        # crossings, including a specific re-check of the corner-dense
-        # 4-9 double-apex middle sector.
+        # onward. Re-derived 2026-12-18 directly off the official FIA
+        # "2025 Lusail Event - Circuit Map" PDF (fia.com, successfully
+        # located this time) as part of rebuilding every circuit's map in
+        # the new visual format -- supersedes the prior entry's F1-media-
+        # image source, now that an actual FIA document is available.
+        # Corner-number positions read directly off the PDF's own blue
+        # corner labels; the corner-dense 6-10 double-apex middle sector
+        # was individually re-cropped and verified. Verified 0 crossings,
+        # no degenerate interior angle.
         "points": [
-            ("SF", 701.4, 525.2), ("1", 387.7, 528.3), ("2", 458.4, 398.1),
-            ("3", 380.2, 319.1), ("4", 320.0, 131.0), ("5", 396.7, 92.7),
-            ("6", 473.5, 228.8), ("7", 538.2, 40.0), ("8", 572.0, 116.0),
-            ("9", 628.4, 170.2), ("10", 613.4, 283.0), ("11", 731.5, 258.9),
-            ("12", 836.8, 70.8), ("13", 912.1, 68.6), ("14", 953.4, 185.2),
-            ("15", 891.8, 292.8), ("16", 970.0, 514.7),
+            ("SF", 515.0, 1565.0), ("1", 322.0, 985.0), ("2", 545.0, 1050.0),
+            ("3", 603.0, 860.0), ("4", 848.0, 618.0), ("5", 925.0, 695.0),
+            ("6", 835.0, 862.0), ("7", 1145.0, 838.0), ("8", 1098.0, 1008.0),
+            ("9", 1018.0, 1092.0), ("10", 890.0, 1220.0), ("11", 1078.0, 1368.0),
+            ("12", 1365.0, 1347.0), ("13", 1447.0, 1475.0), ("14", 1350.0, 1560.0),
+            ("15", 1065.0, 1565.0), ("16", 815.0, 1830.0),
         ],
         "corner_labels": [
-            ["1", 373, 545], ["2", 442, 412], ["3", 359, 325], ["4", 325, 108],
-            ["5", 378, 81], ["6", 452, 226], ["7", 529, 20], ["8", 563, 96],
-            ["9", 627, 148], ["10", 602, 302], ["11", 753, 261], ["12", 853, 56],
-            ["13", 931, 57], ["14", 975, 181], ["15", 913, 297], ["16", 987, 528],
+            ["1", 322, 985], ["2", 545, 1050], ["3", 603, 860], ["4", 848, 618],
+            ["5", 925, 695], ["6", 835, 862], ["7", 1145, 838], ["8", 1098, 1008],
+            ["9", 1018, 1092], ["10", 890, 1220], ["11", 1078, 1368], ["12", 1365, 1347],
+            ["13", 1447, 1475], ["14", 1350, 1560], ["15", 1065, 1565], ["16", 815, 1830],
         ],
-        "start_finish": {"x1": 690, "y1": 518, "x2": 713, "y2": 533,
-                          "label_x": 701, "label_y": 505},
+        "start_finish": {"x1": 495, "y1": 1545, "x2": 535, "y2": 1585,
+                          "label_x": 555, "label_y": 1535},
+        # DRS: a single zone per the FIA map's own legend ("Detection 40m
+        # after T15", "Activation 305m after T16"), marker positions read
+        # directly off the PDF. Speed trap "205m before Turn 1", same way.
+        "drs_zones": [
+            {"detection": [1000.0, 1580.0], "activation": [650.0, 1700.0]},
+        ],
+        "speed_trap": [420.0, 1150.0],
         # Turn 1 is drawn as a highlighted ring -- the only repeat
         # flashpoint this circuit's short history has produced (2023 and
         # 2025).
-        "highlight_point": [387.7, 528.3],
+        "highlight_point": [322.0, 985.0],
         "headline": "Turn 1 has triggered a Safety Car in 2 of Lusail's "
                      "4 Grands Prix so far — both times a collision right "
                      "at the end of the long back straight.",
@@ -2520,12 +2819,12 @@ CIRCUITS = {
             {"year": 2025, "corner": "1", "corner_label": "Turn 1",
              "who": "Gasly runs into the side of Hülkenberg, who is "
                     "passing around the outside", "lap": 7, "type": "SC",
-             "point": [387.7, 528.3],
+             "point": [322.0, 985.0],
              "source": "en.wikipedia.org"},
             {"year": 2023, "corner": "1", "corner_label": "Turn 1",
              "who": "Hamilton turns into Russell, breaks his wheel hub, "
                     "out on the spot", "lap": 1, "type": "SC",
-             "point": [387.7, 528.3],
+             "point": [322.0, 985.0],
              "source": "en.wikipedia.org"},
         ],
         "incidents_note": ("Lusail has only run four real Grands Prix — "

@@ -113,6 +113,8 @@ h1 em { font-style: normal; color: var(--sc); }
   height: auto;
   display: block;
   margin-top: 10px;
+  background: #f4f2ec;
+  border-radius: 4px;
 }
 
 .legend {

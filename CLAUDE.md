@@ -5181,6 +5181,93 @@ persisted as a script, only quoted in that commit's message).
   behaviour rather than a proxy. Both scripts' docstrings cross-reference
   this correction so a future reader hits the full story from either one.
 
+### Circuit guide maps rebuilt from real sources for all 24 circuits, 2026-12-18/19
+User flagged Yas Marina's track map as "still not correct." Investigated
+and found a genuine, confirmed data bug: Turn 9 had an **0.09-degree
+interior angle** — a degenerate spike (out to a point and almost straight
+back), not a real corner. Found by building `check_circuit_geometry.py`
+(new, repo root): a self-intersection check (an F1 track can't cross
+itself except Suzuka's one documented overpass) plus an interior-angle
+check (every circuit's sharpest REAL corner, checked directly, is
+>=5.78 degrees — Madring's Turn 12 — so anything sharper than ~4 degrees
+is a near-certain bug, not a tight hairpin). A segment-length "candidate
+long straight" heuristic was tried first and rejected as unreliable on
+its own — several real circuits (Baku, Montreal, Mexico City) have a
+genuinely very long straight that scores just as extreme as a bug would;
+only the angle/crossing checks turned out to be trustworthy on their own.
+
+User then asked for every circuit's map rebuilt in the same format as a
+reference photo they supplied (Yas Marina's real FIA-style circuit-map
+graphic): thick black track + blue racing-line overlay on a light card,
+large numbered corner badges, checkered-flag + direction chevrons at
+start/finish, DRS detection markers, a speed-trap marker — all on an
+otherwise-unchanged dark page (confirmed with the user: restyle the map
+card only, not the whole site's theme). `frontend/circuits.js`'s
+`buildMap()` was rewritten for this (new `checkeredFlagIcon()`,
+`directionChevron()`, `calloutLabel()` helpers); `roundSharpCorners()`/
+`pathFromPoints()`'s actual spline math was left untouched, since it's
+sound and independent of paint. `frontend/circuits.css` gained a light
+`.map-frame` background for just that card.
+
+**Geometry + DRS/speed-trap data re-derived for all 24 circuits** from a
+real source (almost entirely official FIA "Circuit Map" PDFs, found live
+per-event via web search — same `fia.com/system/files/decision-document/
+<year>_<circuit>_event_-_circuit_map_-_<circuit>_<year>.pdf` naming
+pattern across nearly every circuit once the right year/slug was found;
+Lusail's and Madring's entries previously had no FIA source at all and
+now do). Corner-badge positions read directly off each PDF's own blue
+corner-number labels — carefully kept separate from each map's own
+yellow "FIA Marshal Light" numbering, which reuses the same digits right
+next to the real corner (a confusion this file's own pre-existing
+comments already flagged as a recurring risk on several circuits, e.g.
+Shanghai/Catalunya/Austin). DRS zone and speed-trap data is genuinely new
+for every circuit (previously absent entirely) — detection/activation
+marker positions read directly off each PDF's own legend and dots, not
+computed from an assumed straight-line distance.
+
+**Five more real geometry bugs found and fixed along the way**, each
+caught by `check_circuit_geometry.py` (not visual guessing) and confirmed
+with a live in-browser screenshot afterward:
+- **Zandvoort**: corners 8 and 9 were swapped, producing a real
+  self-intersection (9->10 crossing 14->15, wrongly matching Suzuka's
+  documented-exception shape by coincidence). Re-cropped the source PDF
+  and fixed.
+- **Monza**: corners 3, 4, and 5 were misread in the first pass (3 placed
+  near where 5 should be, by mis-tracing a dense label cluster), also
+  producing a self-intersection. Re-cropped and corrected.
+- **Madring**: Turn 12 (the top of "La Monumental," a genuinely tight
+  banked hairpin loop) measured as a near-degenerate 0.43-degree angle on
+  the first pass — not a wrong corner, but neighbors 11 and 13 were both
+  read slightly too close to the same radial line through 12. Re-traced
+  the loop's tight "neck" at 3x zoom and nudged both by a few pixels;
+  real angle is ~7.5 degrees, consistent with Madring already being a
+  known genuinely sharp corner.
+- **Austin, Las Vegas, Interlagos**: one corner each (Turn 12, Turn 13,
+  none crossing but each silently absent from its expected position) was
+  initially missed or misplaced because its real position has no yellow
+  marshal-light panel anywhere nearby to anchor against, unlike most
+  other corners on the same maps — found by re-cropping progressively
+  wider regions until the real blue label turned up.
+
+**Also corrected an earlier same-session over-claim**: a first attempt at
+finding "the" Yas Marina bug flagged the Turn 5->6 segment (a long
+straight) as suspicious using the segment-length heuristic alone, before
+the angle/crossing checks existed. Checked against two real sources
+(F1.com's own circuit guide, oversteer48.com) before touching anything —
+that segment is a genuine, documented 1.2km straight, the longest on the
+track. Reported the walk-back to the user directly rather than quietly
+fixing it and moving on, since a "fix" would have replaced a correct
+value with a wrong one.
+
+Verified end-to-end for every circuit: `check_circuit_geometry.py` clean
+across all 24 (zero unexpected crossings, zero degenerate angles — the
+"long segment" flags remaining are all real, confirmed straights), full
+`tests/` suite 537/537 passing throughout, and a live in-browser render
+check for every circuit this session actually had to correct (Yas
+Marina, Zandvoort, Monza, Madring, plus a sample of others that needed no
+correction: Monaco, Baku, Spielberg, Spa, Austin, Las Vegas,
+Interlagos).
+
 ### Docs — where detail is still thin
 - [ ] `engine/predictor.py` internals deserve a dedicated design note (the DP in
       `optimize_strategy`, the position/pace blend math).
