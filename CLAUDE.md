@@ -5071,28 +5071,115 @@ matching "only one strategy involves the hard tyre." Added
 RUS shape as a direct regression). Full suite 470/470 passing (466 prior
 + these 4).
 
-**What's still genuinely open for the off-season**, narrower now than the
-original flag:
-- Whether the quadratic wear-cost consequence of a linear per-lap
-  degradation model is itself systematically overweighting stop count
-  versus how real strategists price it — this is a calendar-wide
-  question, not Abu-Dhabi-specific (today's fix closed the gap here by
-  correcting a specific bad INPUT, not by touching this structural
-  question at all), and the right place to check is probably a backtest
-  sweep (same methodology as `race_deg_shrink`'s own 68-race sweep)
-  comparing this model's stop-count recommendation against real
-  strategist/Pirelli guidance across multiple past races.
-- Whether `_track_position_cost`'s flat per-stop penalty should vary by
-  circuit (Yas Marina is historically an easier-than-average overtaking
-  track post-2021 layout change, which argues for a SMALLER stop penalty
-  here, not a larger one — the opposite direction from what would close
-  this specific gap, worth checking that assumption isn't itself
-  backwards for this circuit).
-- Whether the same contiguous-run fix recovers meaningfully more data for
-  MEDIUM and HARD at OTHER circuits too, not just Abu Dhabi's SOFT — a
-  calendar-wide re-run of the degradation cache would show whether this
-  was a one-circuit anomaly or a systematic under-sampling bug fixed
-  everywhere at once.
+**All three off-season questions answered 2026-12-17/18** (user explicitly
+asked for full depth, "take as long as needed... make sure accurate"). Two
+new reusable scripts added at repo root, same convention as
+`stop_count_correlation.py`/`calibrate_undercut_shift.py`:
+`check_contiguous_run_recovery.py` and `stop_count_agreement.py` (the
+latter rebuilds the lost "55%→61% exact match" metric from commit
+77d635d, 2026-08-09 — confirmed via git-log archaeology that it was never
+persisted as a script, only quoted in that commit's message).
+
+- **Contiguous-run recovery: confirmed broad, not Abu-Dhabi-specific.**
+  `check_contiguous_run_recovery.py` extracts the PRE-FIX
+  `_stint_deg_samples` directly from git (commit 05af69b, the Abu Dhabi
+  fix's parent) via `git show` into an isolated module, and runs both old
+  and new against every cached weekend's FP + race laps/stints
+  (`backtest_full.load_weekend(cache_only=True)`, fully offline). Result:
+  50 (weekend, session, compound) combinations went from zero samples to
+  real data, 41 more got substantially more (e.g. Sakhir 2024 FP2 SOFT:
+  78 → 206 points), across **23 distinct circuits spanning 2023-2026** —
+  net **+1578** clean-lap samples gained calendar-wide. Only 27
+  combinations decreased, almost all by a small amount, consistent with
+  the fix's own documented "pick the single best contiguous run, not the
+  union of fragments" design (already covered by
+  `test_the_longest_qualifying_run_wins_when_several_exist`) rather than a
+  new bug — the two real decreases worth a second look (Silverstone 2024
+  FP3 INTERMEDIATE 18→0, Montreal 2026 FP1 HARD 49→31) both look like
+  correctly discarding a fragmented, sub-threshold, structurally-unsound
+  sample rather than losing real signal.
+
+- **Quadratic wear-cost question: hypothesis REFUTED, and reversed.**
+  `stop_count_agreement.py` builds degradation curves from PRACTICE-only
+  data (pre-race realistic) for every cached dry, non-sprint race, runs
+  the unconstrained 1/2/3-stop search, and compares the model's preferred
+  stop count against the real median stop count teams actually ran. With
+  NO position-cost term at all (pure pace-only, the cleanest read of the
+  quadratic wear-cost model by itself): bias = **-0.16** stops
+  (50 races) — the model is biased toward predicting FEWER stops than
+  real teams ran, not more. Re-running with full (FP+race) degradation
+  data — closer to ground truth, ruling out "thin FP data" as the
+  explanation — made the under-prediction WORSE, not better (bias
+  -0.38). The quadratic wear-cost term does not overweight stop count;
+  if anything it underweights it relative to real strategist behaviour.
+  No code change — this closes the question with a clear, if surprising,
+  answer, not a fix to make.
+
+- **Track-position-cost / Yas Marina: original hypothesis NOT supported,
+  but a bigger, unplanned finding surfaced instead.** The real, robust
+  overtake pass-threshold measurement (n=1766 close-pair samples) confirms
+  Yas Marina is genuinely among the easiest circuits to pass at (0.88
+  s/lap, below even Monza's 0.90) — but the real stop-count ground truth
+  (thin: n=3 real races, 2023-2025) does not back the "needs a smaller
+  position penalty" hypothesis. Pace-only ALREADY over-predicts Yas
+  Marina's real stop count (1.67 predicted vs 1.33 real) — the opposite
+  direction expected — and the CURRENT flat position-cost overshoots the
+  correction the other way (down to 1.00, now equally wrong on the under
+  side). A circuit-specific adjustment scaled by the real pass-threshold
+  was tried and is a near-null result: identical to the flat variant with
+  practice-only data, only marginally different with full data (28/50 vs
+  27/50, still worse than the no-position-cost baseline's 30/50) — not
+  clean or large enough to act on, and per-circuit samples (n=1-4 races)
+  are too thin to fit against safely, the same wall the rejected
+  per-circuit DNF table and per-circuit FP_WEIGHTS attempt already hit.
+  **No code change made for this question either.**
+
+  A bigger, unplanned finding had initially surfaced here: `stop_count_
+  agreement.py`'s "flat" variant suggested `_track_position_cost` itself
+  (never scored by `backtest_full.py` at all) makes calendar-wide
+  stop-count accuracy measurably WORSE (exact-match 60%→54%, bias
+  -0.38→-0.44 with full-weekend data). **Dug into this directly on user
+  request (2026-12-18) and the concern did not survive the deeper check.**
+
+  **Follow-up, same day: tested the claim against the REAL, authoritative
+  pipeline instead of the proxy.** Added `track_position_cost_flip_check.py`
+  — calls the actual `build_prerace_data` twice per meeting (with/without
+  `_track_position_cost` monkeypatched to 0) and checks whether the #1-
+  ranked candidate's stop count actually changes. Ran it against 31 real
+  meetings (every classic street circuit — Monaco, Singapore, Baku,
+  Jeddah, Las Vegas — across all 4 cached seasons, plus a normal-circuit
+  sample: Sakhir, Melbourne, Hungaroring, Monza, Suzuka; Jeddah 2026
+  failed even after retries on a persistent OpenF1 429). Result: **the #1
+  recommendation flipped in only 1 of 31 real races** (Sakhir 2023 — and
+  that one flip is a near-perfect pace tie, WITH the cost showing two
+  1-stops tied at an identical 0.0s delta, WITHOUT it a 2-stop edging
+  ahead by a hair — exactly the situation this term was designed for,
+  breaking a genuine tie toward the conservative plan, not overriding a
+  clear pace-only answer).
+
+  Also directly confirmed, for Monaco 2026 specifically (the term's own
+  original motivating case): removing `_track_position_cost` entirely
+  from the real pipeline produces the IDENTICAL top-3 ranking order (two
+  1-stops then a 2-stop demoted to 3rd) — only the displayed gap for the
+  2-stop shrinks from +15.7s to +6.5s. The real pipeline, unlike
+  `stop_count_agreement.py`'s unconstrained proxy, already ranks the
+  1-stop clearly ahead on pace alone once real tyre-stock constraints are
+  applied — confirmed by comparing the two directly: the proxy script
+  found Monaco's pace-only 2-stop 4.89s FASTER than the 1-stop (an
+  artificial near-tie, since it doesn't account for which compounds a car
+  still has in stock), while the real, constrained pipeline doesn't find
+  that tie at all.
+
+  **Conclusion, now based on 31 real races rather than one proxy metric:
+  `stop_count_agreement.py`'s "measurably worse" reading was a real
+  artifact of that script's own missing tyre-stock constraint, not a real
+  production problem.** In actual use, `_track_position_cost` is
+  overwhelmingly cosmetic (it only changes the displayed gap for
+  lower-ranked candidates) and the one time it changed anything, it did
+  the sensible thing. **No code change — `_track_position_cost` stays
+  exactly as-is**, now validated directly against real production
+  behaviour rather than a proxy. Both scripts' docstrings cross-reference
+  this correction so a future reader hits the full story from either one.
 
 ### Docs — where detail is still thin
 - [ ] `engine/predictor.py` internals deserve a dedicated design note (the DP in
