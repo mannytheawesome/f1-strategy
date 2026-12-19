@@ -11,21 +11,26 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/index.css?v=__ASSET_VERSION__">
 </head>
 <body>
 
 <header>
-  <div style="display:flex;align-items:center;gap:10px">
-    <h1>F1 STRATEGY PREDICTOR</h1>
-    <span id="mode-badge" class="mode-RACE">RACE</span>
-    <a href="/" style="color:#fff;text-decoration:none;font-size:11px;border:1px solid rgba(255,255,255,0.5);padding:3px 10px;margin-left:8px">← STRATEGY BRIEFINGS</a>
-    <span style="color:rgba(255,255,255,0.5);font-size:10px;margin-left:8px">live board · frozen</span>
-  </div>
-  <div style="text-align:right">
-    <div id="session-label">—</div>
-    <div id="status">Connecting…</div>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <h1>Live Timing</h1>
+      <span id="mode-badge" class="mode-RACE">RACE</span>
+      <span class="brand-sub">F1 STRATEGY PREDICTOR</span>
+    </div>
+    <div class="header-right">
+      <a href="/">← STRATEGY BRIEFINGS</a>
+      <div class="header-status">
+        <div id="session-label">—</div>
+        <div id="status">Connecting…</div>
+      </div>
+    </div>
   </div>
 </header>
 
